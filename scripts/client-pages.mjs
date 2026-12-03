@@ -60,7 +60,7 @@ const footer = `<section class="band"><div class="wrap">
     <div><h4>Finance Insights</h4><a href="/">Home</a><a href="/contact/#about">About Yacoub</a><a href="/how-it-works/#client-story">Client story</a><a href="${NEWS}">Newsletter</a><a href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>
     <div><h4>Get in touch</h4><a href="mailto:${EMAIL}">${EMAIL}</a>${bookBtn('Book your free Health Check', 'sm')}</div>
   </div>
-  <div class="legal"><span>© ${year} Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a></span><span>We don’t provide tax, VAT or Zakat advice, tax filings or audit services.</span></div>
+  <div class="legal"><span>© ${year} Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-cookie-settings>Cookie settings</a></span><span>We don’t provide tax, VAT or Zakat advice, tax filings or audit services.</span></div>
 </div></footer>
 <div class="mbar">${bookBtn()}</div>`;
 
@@ -77,9 +77,12 @@ ${GA4_ID ? `<!-- Google tag (gtag.js) -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: (function () { try { return localStorage.getItem('fi-consent') === 'granted' ? 'granted' : 'denied'; } catch (e) { return 'denied'; } })() });
   gtag('js', new Date());
   gtag('config', '${GA4_ID}');
 </script>
+<script src="/assets/consent.js" defer></script>
 ` : ''}<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${title}</title>
@@ -470,8 +473,12 @@ page({
     <li><strong>When you book a call:</strong> your name, email, phone number if you give it, and anything you write in the booking form. Bookings are handled by Microsoft Bookings, under Microsoft’s own privacy terms.</li>
     <li><strong>When you email me:</strong> your message and contact details.</li>
     <li><strong>When you become a client:</strong> the financial records needed to do the work, such as access to your QuickBooks Online company, bank and card statements, invoices and receipts.</li>
-    <li><strong>When you visit this site:</strong> the site uses Google Analytics to count visits and see which pages are read. Google Analytics uses cookies and receives your IP address and basic device and browser information. I only see totals, not who you are. The site also loads fonts from Google Fonts, which receives your IP address, and the newsletter section may store your light or dark theme choice in your browser.</li>
+    <li><strong>When you visit this site:</strong> if you accept cookies, the site uses Google Analytics to count visits and see which pages are read. Google Analytics then receives your IP address and basic device and browser information. I only see totals, not who you are. The site also loads fonts from Google Fonts, which receives your IP address, and the newsletter section may store your light or dark theme choice in your browser.</li>
   </ul>
+
+  <h2 id="cookies">Cookies and analytics</h2>
+  <p>With your consent, this site uses Google Analytics cookies to count visits and see which pages are read. Until you click “Accept”, no analytics cookies are set. Google may still receive basic, cookieless signals (such as that a page was loaded) so visits can be estimated without identifying you. No advertising cookies are used.</p>
+  <p>Your choice is saved in your browser. You can change it at any time with <a class="link" href="/privacy/#cookies" data-cookie-settings>Cookie settings</a>, also linked at the bottom of every page.</p>
 
   <h2>How I use it</h2>
   <p>Only to answer you, prepare your Health Check, deliver the services you engage me for, and send invoices. I don’t sell your information, and I don’t use your financial data for anything except your engagement.</p>

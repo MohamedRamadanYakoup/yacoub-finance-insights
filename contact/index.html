@@ -6,9 +6,12 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    analytics_storage: (function () { try { return localStorage.getItem('fi-consent') === 'granted' ? 'granted' : 'denied'; } catch (e) { return 'denied'; } })() });
   gtag('js', new Date());
   gtag('config', 'G-BZ9JHBEVQV');
 </script>
+<script src="/assets/consent.js" defer></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact &amp; about Mohamed Yacoub | Finance Insights</title>
@@ -87,7 +90,7 @@
     <div><h4>Finance Insights</h4><a href="/">Home</a><a href="/contact/#about">About Yacoub</a><a href="/how-it-works/#client-story">Client story</a><a href="/insights/">Newsletter</a><a href="https://www.linkedin.com/in/mohamedryacoub/" target="_blank" rel="noopener">LinkedIn</a></div>
     <div><h4>Get in touch</h4><a href="mailto:yacoub@mohamedyacoub.com">yacoub@mohamedyacoub.com</a><a class="cta sm" href="https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/" target="_blank" rel="noopener">Book your free Health Check <span aria-hidden="true">→</span></a></div>
   </div>
-  <div class="legal"><span>© 2026 Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a></span><span>We don’t provide tax, VAT or Zakat advice, tax filings or audit services.</span></div>
+  <div class="legal"><span>© 2026 Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-cookie-settings>Cookie settings</a></span><span>We don’t provide tax, VAT or Zakat advice, tax filings or audit services.</span></div>
 </div></footer>
 <div class="mbar"><a class="cta " href="https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/" target="_blank" rel="noopener">Book your free Health Check <span aria-hidden="true">→</span></a></div>
 </body>

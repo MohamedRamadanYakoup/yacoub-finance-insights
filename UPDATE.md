@@ -66,6 +66,8 @@ Styles are in `assets/site.css`. The newsletter (`/insights/`) and dashboard (`/
    - `GOOGLE_SITE_VERIFICATION`: in Search Console choose **HTML tag** and paste only the `content="…"` value.
 
    Save, run `node scripts/client-pages.mjs`, and commit.
+
+   **Cookie banner:** visitors see a cookie banner with Accept and Decline (`assets/consent.js`). Until they click Accept, Analytics runs in Google Consent Mode with cookies off. Their choice is saved in their browser, and **Cookie settings** in the footer reopens the banner. To change the banner text, edit `assets/consent.js`.
 4. **Share image.** `assets/og-client.png` (1200×630) is the preview LinkedIn and others show for the client pages.
 
 ## Newsletter settings
