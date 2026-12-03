@@ -139,7 +139,14 @@ const clP = id => CL.prospects.find(p=>p.id===id);
 async function clDo(fn,msg){ try{ await fn(); if(msg) toast(msg); route() }catch(e){ toast('⚠ '+(e.message||e)) } }
 async function clUpd(table,id,patch){ const {error} = await sb.from(table).update(patch).eq('id',id); if(error) throw error }
 
-function clBody(o){ const sig = CL.profile.signature; return o.channel==='email' && sig && !o.body.includes(sig.split('\n')[0]) ? `${o.body}\n\n${sig}` : o.body }
+function clBody(o){
+  if(o.channel!=='email') return o.body;
+  const sig = (CL.profile.signature||'').trim(), addr = (CL.profile.mailing_address||'').trim();
+  let body = o.body;
+  if(sig && !body.includes(sig.split('\n')[0])) body += `\n\n${sig}`;
+  if(addr && !body.includes(addr)) body += `\n${addr}`;   // CAN-SPAM: postal address in every commercial email
+  return body;
+}
 function clMailUrl(p,o){
   const body = clBody(o), su = o.subject||'';
   if(CL.profile.mail_client==='outlook')
@@ -234,6 +241,7 @@ function viewProfile(){
       <option value="mailto" ${!['gmail','outlook'].includes(pr.mail_client)?'selected':''}>My default email app (Outlook desktop, Apple Mail…)</option>
       <option value="gmail" ${pr.mail_client==='gmail'?'selected':''}>Gmail in the browser</option></select></div>
     <div class="field"><label for="pf_daily_target">New prospects per day</label><input class="ainput" type="number" min="1" max="20" id="pf_daily_target" value="${esc(pr.daily_target||5)}"></div>
+    ${pr.mailing_address?'':'<div class="alert warn" style="margin:12px 0 0">Add your mailing address before sending emails. US law (CAN-SPAM) requires a postal address in commercial emails. It is added under your signature.</div>'}
     <p class="hint">Quality beats volume: 5 well-researched dealerships a day is about 100 a month.</p></div></div></div>
   <button class="abtn gold" style="padding:13px 26px" onclick="clSaveProfile()">Save profile</button>`;
 }
