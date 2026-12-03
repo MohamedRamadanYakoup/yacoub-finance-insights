@@ -15,7 +15,7 @@ const OG = `${SITE}/assets/og-client.png`;
 
 // Optional: paste the codes Google gives you, then run this script again.
 const GOOGLE_SITE_VERIFICATION = ''; // Search Console → HTML tag → the content="…" value
-const GA4_ID = '';                   // Google Analytics 4 → Measurement ID, e.g. G-XXXXXXXXXX
+const GA4_ID = 'G-BZ9JHBEVQV';                 // Google Analytics 4 → Measurement ID, e.g. G-XXXXXXXXXX
 
 const year = new Date().getFullYear();
 const e = s => String(s).replace(/&(?!amp;|lt;|gt;|quot;|#)/g, '&amp;');
@@ -72,7 +72,15 @@ const page = ({ file, url, title, desc, cur, body, ld = [] }) => {
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+${GA4_ID ? `<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${GA4_ID}');
+</script>
+` : ''}<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${title}</title>
 <meta name="description" content="${desc}">
@@ -92,7 +100,7 @@ ${GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${G
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/common.css">
 <link rel="stylesheet" href="/assets/site.css">
-${url === '/' ? `<script>/* old #/ links from the first version of the site */(function(){var h=location.hash;if(h.indexOf('#/admin')===0)location.replace('/admin/'+h.replace('#/admin','#'));else if(h.indexOf('#/post/')===0)location.replace('/post/'+h.slice(7))})();</script>\n` : ''}${GA4_ID ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_ID}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4_ID}')</script>\n` : ''}${lds}
+${url === '/' ? `<script>/* old #/ links from the first version of the site */(function(){var h=location.hash;if(h.indexOf('#/admin')===0)location.replace('/admin/'+h.replace('#/admin','#'));else if(h.indexOf('#/post/')===0)location.replace('/post/'+h.slice(7))})();</script>\n` : ''}${lds}
 </head>
 <body>
 ${header(cur)}
@@ -114,17 +122,16 @@ const org = {
   url: SITE + '/', email: EMAIL, image: OG, logo: SITE + '/assets/mark.svg', priceRange: '$450–$2,500 per month',
   description: 'QuickBooks Online bookkeeping, monthly close, financial reporting and Business Partner CFO services for growing SMEs.',
   areaServed: ['North America', 'Europe', 'Middle East'], sameAs: [LI],
-  founder: { '@type': 'Person', name: 'Mohamed Yacoub', jobTitle: 'Accountant & Business Partner CFO', sameAs: [LI] },
+  founder: { '@type': 'Person', name: 'Mohamed Yacoub', jobTitle: 'Business Partner CFO', sameAs: [LI] },
 };
 
 /* ---------- photo, quote, credentials ---------- */
 // Photo: upload a square photo as /assets/yacoub.jpg. It appears automatically; until then the "MY" initials show.
 const PHOTO = `<div class="photo"><span aria-hidden="true">MY</span><img src="/assets/yacoub.jpg" alt="Mohamed Yacoub" width="260" height="260" loading="lazy" onerror="this.remove()"></div>`;
 // Quote: only real words from a real client. Fill in, remove the comment markers, then run this script.
-const QUOTE = `<!-- CLIENT QUOTE: add a real client quote here, then remove the comment markers.
-    <figure class="quote"><blockquote>“One or two sentences on what changed for them.”</blockquote>
-      <figcaption>Name, title, dealership, US state</figcaption></figure>
-    -->`;
+// Quote: only real words from a real client (supplied by the owner, December 2026).
+const QUOTE = `<figure class="quote"><blockquote>“Thanks for saving my money.”</blockquote>
+      <figcaption>Car dealership client, United States</figcaption></figure>`;
 const CREDS = ['QuickBooks Online', 'SAP S/4HANA &amp; SAP BPC', 'Microsoft Business Central', 'Power BI', 'Power Automate', 'CFI Financial Analysis &amp; Modelling', 'McKinsey Forward Program', 'Bachelor of Accounting &amp; Audit'];
 const credStrip = `<div class="creds" aria-label="Tools and training">${CREDS.map(c => `<span>${c}</span>`).join('')}</div>`;
 
@@ -198,7 +205,7 @@ page({
 <section class="sec alt"><div class="wrap">
   <span class="eyebrow">The solution</span>
   <h2>One partner for your entire finance function</h2>
-  <p class="intro">Instead of juggling a bookkeeper, an accountant and a consultant, you get one accountable partner who runs the full accounting cycle and turns it into decisions.</p>
+  <p class="intro">Instead of juggling a bookkeeper, a consultant and a pile of spreadsheets, you get one accountable partner who runs the full accounting cycle and turns it into decisions.</p>
   <div class="grid g4">
     <div class="card">${icon('ledger')}<h3>Accurate books</h3><p>The full accounting cycle in QuickBooks Online: recording, reconciliations, accruals, payables and receivables, and a clean monthly close.</p></div>
     <div class="card">${icon('chart')}<h3>Clear insight</h3><p>A plain-language monthly report and KPI dashboard: margins, spending, collections, cash, and what changed and why.</p></div>
@@ -233,7 +240,7 @@ page({
   <div class="about">
     ${PHOTO}
     <div>
-      <p>I’m an accountant and FP&amp;A professional. I run the books and financial planning for US car dealerships in QuickBooks Online, and I bring years of reporting, budgeting and close experience to every client.</p>
+      <p>I’m a Business Partner CFO with a background in FP&amp;A and financial reporting. I run the books and financial planning for US car dealerships in QuickBooks Online, and I bring years of reporting, budgeting and close experience to every client.</p>
       <p>You work with me directly: one point of contact who knows your business, books closed on a fixed schedule, and reports in plain language.</p>
       ${credStrip}
       <p class="more"><a class="link" href="/contact/#about">More about me →</a></p>
@@ -463,7 +470,7 @@ page({
     <li><strong>When you book a call:</strong> your name, email, phone number if you give it, and anything you write in the booking form. Bookings are handled by Microsoft Bookings, under Microsoft’s own privacy terms.</li>
     <li><strong>When you email me:</strong> your message and contact details.</li>
     <li><strong>When you become a client:</strong> the financial records needed to do the work, such as access to your QuickBooks Online company, bank and card statements, invoices and receipts.</li>
-    <li><strong>When you visit this site:</strong> the site loads fonts from Google Fonts, which receives your IP address. The newsletter section may store your light or dark theme choice in your browser.</li>
+    <li><strong>When you visit this site:</strong> the site uses Google Analytics to count visits and see which pages are read. Google Analytics uses cookies and receives your IP address and basic device and browser information. I only see totals, not who you are. The site also loads fonts from Google Fonts, which receives your IP address, and the newsletter section may store your light or dark theme choice in your browser.</li>
   </ul>
 
   <h2>How I use it</h2>
