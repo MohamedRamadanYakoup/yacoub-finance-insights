@@ -269,6 +269,6 @@ update public.agent_profile set data = '{
   "tone": "Plain, warm, direct, peer-to-peer. Short sentences. No hype, no jargon, no fake familiarity. One clear ask.",
   "signature": "Mohamed Yacoub\nBusiness Partner CFO · Finance Insights\nmohamedyacoub.com",
   "daily_target": 5,
-  "mail_client": "mailto"
+  "mail_client": "outlook"
 }'::jsonb, updated_at = now()
 where id = 1 and data = '{}'::jsonb;

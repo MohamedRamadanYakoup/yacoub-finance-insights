@@ -142,6 +142,8 @@ async function clUpd(table,id,patch){ const {error} = await sb.from(table).updat
 function clBody(o){ const sig = CL.profile.signature; return o.channel==='email' && sig && !o.body.includes(sig.split('\n')[0]) ? `${o.body}\n\n${sig}` : o.body }
 function clMailUrl(p,o){
   const body = clBody(o), su = o.subject||'';
+  if(CL.profile.mail_client==='outlook')
+    return `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(p.email)}&subject=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
   if(CL.profile.mail_client==='gmail')
     return `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(CL.profile.email||'')}&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
   return `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
@@ -155,7 +157,7 @@ async function clMarkSent(o){
 }
 function clSendEmail(id){
   const o = clO(id), p = clP(o.prospect_id);
-  window.open(clMailUrl(p,o), CL.profile.mail_client==='gmail'?'_blank':'_self');
+  window.open(clMailUrl(p,o), ['gmail','outlook'].includes(CL.profile.mail_client)?'_blank':'_self');
   clDo(()=>clMarkSent(o), `Marked as sent to ${p.company}. Change status if you didn’t send it.`);
 }
 async function clSendLinkedIn(id){
@@ -228,7 +230,8 @@ function viewProfile(){
     ${PROFILE_FIELDS.map(([k,l,big])=>`<div class="field"><label for="pf_${k}">${l}</label>${big?`<textarea class="ainput" id="pf_${k}" style="min-height:${k==='signature'?90:70}px">${esc(pr[k])}</textarea>`:`<input class="ainput" id="pf_${k}" value="${esc(pr[k])}">`}</div>`).join('')}
   </div><div><div class="panel"><h3>Sending</h3>
     <div class="field"><label for="pf_mail_client">Open emails in</label><select class="ainput" id="pf_mail_client">
-      <option value="mailto" ${pr.mail_client!=='gmail'?'selected':''}>My default email app (Outlook, Apple Mail…)</option>
+      <option value="outlook" ${pr.mail_client==='outlook'?'selected':''}>Outlook on the web (Microsoft 365)</option>
+      <option value="mailto" ${!['gmail','outlook'].includes(pr.mail_client)?'selected':''}>My default email app (Outlook desktop, Apple Mail…)</option>
       <option value="gmail" ${pr.mail_client==='gmail'?'selected':''}>Gmail in the browser</option></select></div>
     <div class="field"><label for="pf_daily_target">New prospects per day</label><input class="ainput" type="number" min="1" max="20" id="pf_daily_target" value="${esc(pr.daily_target||5)}"></div>
     <p class="hint">Quality beats volume: 5 well-researched dealerships a day is about 100 a month.</p></div></div></div>
