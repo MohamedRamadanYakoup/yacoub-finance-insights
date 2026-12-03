@@ -10,7 +10,7 @@ import path from 'node:path';
 
 const SITE = (process.env.SITE_URL || 'https://mohamedyacoub.com').replace(/\/$/, '');
 const OUT = '_site';
-const SKIP = new Set(['.git', '.github', 'scripts', '_site', 'node_modules', 'supabase']);
+const SKIP = new Set(['.git', '.github', 'scripts', '_site', 'node_modules', 'supabase', 'agent', 'docs']);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 for (const name of fs.readdirSync('.')) {
