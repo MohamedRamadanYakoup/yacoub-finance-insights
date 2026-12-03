@@ -32,3 +32,30 @@ The public blog no longer has a Dashboard button. Old links like `/#/admin` and 
 5. Choose **Schedule**, click **⬢ Issue day**, then click **🗓 Schedule**.
 
 Your work autosaves every few seconds. If the browser closes, you'll be offered your unsaved changes when you open the issue again.
+
+---
+
+# Client website (December 2026)
+
+The site now has client pages in plain HTML, so Google can read them:
+
+| Address | File |
+|---|---|
+| `/` (home) | `index.html` |
+| `/services/` | `services/index.html` |
+| `/how-it-works/` | `how-it-works/index.html` |
+| `/contact/` | `contact/index.html` |
+| `/insights/` (the newsletter) | `insights/index.html` |
+
+Old issue links (`/post/...`) still work. The publisher adds every page to `sitemap.xml`.
+
+## Two things left to add
+1. **Client quote.** Search `index.html` for `CLIENT QUOTE`. Paste a real quote and the client's name, then remove the `<!--` and `-->` around it.
+2. **Your photo.** Upload a square photo as `assets/yacoub.jpg`. Then, in `index.html` and `contact/index.html`, search for `PHOTO` and swap the `MY` box for the `<img>` line written in the comment.
+
+## Newsletter settings
+**Dashboard → Settings** has two new switches. Both are off for now:
+- **Show “New issue every …”**: turn it on once you publish weekly again.
+- **Show public read counts**
+
+The newsletter's tagline ("Weekly insights for finance professionals") is also set in **Dashboard → Settings**.

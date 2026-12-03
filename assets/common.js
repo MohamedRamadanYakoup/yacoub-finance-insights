@@ -5,7 +5,7 @@ const CFG = window.FI_CONFIG || {};
 const CLOUD = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
 const LS_KEY = 'finance_insights_v1';
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const DEFAULT_SETTINGS = {blogName:'Finance Insights',tagline:'Weekly insights for finance professionals.',author:'Mohamed Yacoub',role:'Author of the Finance Insights LinkedIn newsletter',linkedin:'https://www.linkedin.com/',weeklyDay:6,weeklyTime:'08:00',showUpcoming:true,pin:'1234'};
+const DEFAULT_SETTINGS = {blogName:'Finance Insights',tagline:'Weekly insights for finance professionals.',author:'Mohamed Yacoub',role:'Author of the Finance Insights LinkedIn newsletter',linkedin:'https://www.linkedin.com/',weeklyDay:6,weeklyTime:'08:00',showUpcoming:true,showCadence:false,showReads:false,pin:'1234'};
 const CAT = {'Finance':'#C9A86A','AI':'#2d9b9d','Tech':'#2d9b9d','Career Growth':'#E8E2D0'};
 const catColor = c => CAT[c] || '#9dc9ca';
 
