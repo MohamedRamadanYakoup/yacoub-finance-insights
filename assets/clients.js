@@ -1,8 +1,8 @@
 /* =====================================================================
    Finance Insights — Client Finder (dashboard views)
    Prospects and outreach drafts are prepared by the daily agent
-   (agent/PLAYBOOK.md). You review, edit and send with one click.
-   Tables: supabase/clients-agent.sql
+   (agents/client-finder/PLAYBOOK.md). You review, edit and send with one click.
+   Tables: agents/client-finder/schema.sql
    ===================================================================== */
 const CL = {loaded:false, loading:null, error:'', prospects:[], outreach:[], signals:[], runs:[], profile:{}};
 const CL_STATUS = {new:'To review',contacted:'Contacted',replied:'Replied',call_booked:'Call booked',won:'Won',lost:'Lost',skipped:'Skipped'};
@@ -60,7 +60,7 @@ function clCounts(){
 
 function clGate(title){
   if(CL.error==='local') return `<div class="topbar"><div><h1>${title}</h1></div></div><div class="alert warn">The Client Finder needs Supabase (online mode). Add your keys to config.js.</div>`;
-  if(CL.error==='setup') return `<div class="topbar"><div><h1>${title}</h1></div></div><div class="alert gold"><div><b>One-time setup.</b> Open Supabase → SQL Editor, paste all of <code>supabase/clients-agent.sql</code> and run it. Then reload this page. Full steps are in <code>CLIENT-FINDER.md</code>.</div></div>`;
+  if(CL.error==='setup') return `<div class="topbar"><div><h1>${title}</h1></div></div><div class="alert gold"><div><b>One-time setup.</b> Open Supabase → SQL Editor, paste all of <code>agents/client-finder/schema.sql</code> and run it. Then reload this page. Full steps are in <code>agents/client-finder/README.md</code>.</div></div>`;
   if(CL.error) return `<div class="topbar"><div><h1>${title}</h1></div></div><div class="alert warn">⚠ ${esc(CL.error)} <button class="abtn sm" onclick="clRefresh()">Retry</button></div>`;
   return '';
 }

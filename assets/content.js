@@ -1,9 +1,9 @@
 /* =====================================================================
    Finance Insights — Content agent (dashboard view #/content)
-   The agent (agent/CONTENT-PLAYBOOK.md) writes drafts, plans the
+   The agent (agents/content-writer/PLAYBOOK.md) writes drafts, plans the
    calendar, suggests improvements and asks questions. Nothing goes live
    or changes on a published issue until you approve it here.
-   Tables: supabase/content-agent.sql
+   Tables: agents/content-writer/schema.sql
    ===================================================================== */
 const CT = {loaded:false, loading:null, error:'', recs:[]};
 const CT_KIND = {new_post:'✍ New issue to approve', edit_post:'✎ Improve a published issue', plan_change:'▦ Plan change', style:'★ Writing rule', question:'? Question for you'};
@@ -30,7 +30,7 @@ const ctPending = () => CT.recs.filter(r=>r.status==='pending');
 function viewContent(){
   if(!CT.loaded){ ctLoad().then(()=>route()); return `<div class="topbar"><div><h1>Content agent</h1><p>Loading…</p></div></div>` }
   if(CT.error==='local') return `<div class="topbar"><div><h1>Content agent</h1></div></div><div class="alert warn">The content agent needs Supabase (online mode).</div>`;
-  if(CT.error==='setup') return `<div class="topbar"><div><h1>Content agent</h1></div></div><div class="alert gold"><div><b>One-time setup.</b> In Supabase → SQL Editor, paste all of <code>supabase/content-agent.sql</code> and run it, then reload.</div></div>`;
+  if(CT.error==='setup') return `<div class="topbar"><div><h1>Content agent</h1></div></div><div class="alert gold"><div><b>One-time setup.</b> In Supabase → SQL Editor, paste all of <code>agents/content-writer/schema.sql</code> and run it, then reload.</div></div>`;
   if(CT.error) return `<div class="topbar"><div><h1>Content agent</h1></div></div><div class="alert warn">⚠ ${esc(CT.error)} <button class="abtn sm" onclick="ctRefresh()">Retry</button></div>`;
   const pend = ctPending(), done = CT.recs.filter(r=>r.status!=='pending').slice(0,15);
   const planned = drafts().filter(p=>p.publishAt), written = planned.filter(p=>words(p.content)>=600);
