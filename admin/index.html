@@ -12,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/common.js"></script>
 <script src="/assets/clients.js"></script>
+<script src="/assets/content.js"></script>
 <style>
 body{background:var(--teal-900);color:#e3eeec}
 .shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
@@ -209,7 +210,7 @@ async function route(reload){
   if(!AUTH.isAdmin) return renderLock();
   const [a,b]=location.hash.replace(/^#\/?/,'').split('/');
   if(a!=='edit'&&a!=='new') draft=null;
-  const views={posts:viewPosts,calendar:viewCalendar,plan:viewPlan,settings:viewSettings,clients:viewClients,pulse:viewPulse,profile:viewProfile};
+  const views={posts:viewPosts,calendar:viewCalendar,plan:viewPlan,settings:viewSettings,clients:viewClients,content:viewContent,pulse:viewPulse,profile:viewProfile};
   if(a==='new'||a==='edit') return renderEditor(a==='edit'?b:null, a==='new'?b:null);
   render(views[a]?a:'dashboard', (views[a]||viewDashboard)());
 }
@@ -223,6 +224,7 @@ function render(active, inner){
       ${item('posts','#/posts','☰','All issues',`<span class="count">${S.posts.length}</span>`)}
       ${item('calendar','#/calendar','▦','Calendar',`<span class="count">${n.sch}</span>`)}
       ${item('settings','#/settings','⚙','Settings')}
+      ${item('content','#/content','✍','Content agent',CT.loaded&&!CT.error&&ctPending().length?`<span class="count">${ctPending().length}</span>`:'')}
       <span class="sep"></span>
       ${item('clients','#/clients','◎','Clients',CL.loaded&&!CL.error?`<span class="count">${clCounts().due||0}</span>`:'')}
       ${item('pulse','#/pulse','∿','Market pulse')}
@@ -377,7 +379,7 @@ function renderEditor(id,dateArg){
     dirty=false;
     try{const a=JSON.parse(localStorage.getItem(asKey()));if(a&&a.d&&a.at>Date.parse(draft.updatedAt||0)&&(a.d.content!==draft.content||a.d.title!==draft.title))restore=a}catch(e){}
   }
-  const cats=[...new Set(['Finance','AI','Career Growth',...S.posts.map(p=>p.category)])];
+  const cats=[...new Set(['Finance','AI','Career Growth','Business',...S.posts.map(p=>p.category)])];
   render('',`<div class="ed-top" id="edTop"></div>
   ${restore?`<div class="alert gold" id="restoreBox"><div>You have unsaved changes from <b>${new Date(restore.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b> (${words(restore.d.content).toLocaleString()} words).</div><div style="display:flex;gap:8px"><button class="abtn gold sm" id="rsBtn">Restore</button><button class="abtn sm" onclick="localStorage.removeItem(asKey());$('#restoreBox').remove()">Discard</button></div></div>`:''}
   <div class="field"><input class="ainput title-in" id="f_title" placeholder="Issue title…" value="${esc(draft.title)}" aria-label="Title"></div>
