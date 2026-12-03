@@ -40,7 +40,7 @@ Never paste the key into chat or into a file.
 
 **4. Check your profile.** Open **Dashboard → Business profile**. It is
 pre-filled from your website. Add your **mailing address**: US commercial email
-(CAN-SPAM) requires one, and the agent adds it via the signature. Also choose
+(CAN-SPAM) requires one, and the dashboard adds it under your signature in every email. Also choose
 whether emails open in Outlook on the web (the default, since your mailbox is Microsoft 365), Gmail or your default email app.
 
 **5. Daily run.** A Claude scheduled task runs `agent/PLAYBOOK.md` once a day.
