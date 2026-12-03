@@ -45,13 +45,30 @@ The site now has client pages in plain HTML, so Google can read them:
 | `/services/` | `services/index.html` |
 | `/how-it-works/` | `how-it-works/index.html` |
 | `/contact/` | `contact/index.html` |
+| `/privacy/` | `privacy/index.html` |
 | `/insights/` (the newsletter) | `insights/index.html` |
 
 Old issue links (`/post/...`) still work. The publisher adds every page to `sitemap.xml`.
 
-## Two things left to add
-1. **Client quote.** Search `index.html` for `CLIENT QUOTE`. Paste a real quote and the client's name, then remove the `<!--` and `-->` around it.
-2. **Your photo.** Upload a square photo as `assets/yacoub.jpg`. Then, in `index.html` and `contact/index.html`, search for `PHOTO` and swap the `MY` box for the `<img>` line written in the comment.
+## Changing the client pages
+The client pages are **generated**. Don't edit `index.html`, `services/`, `how-it-works/`, `contact/` or `privacy/` by hand, because your changes would be overwritten.
+1. Change the text in **`scripts/client-pages.mjs`** (the source for all client pages).
+2. From the repository folder, run `node scripts/client-pages.mjs`.
+3. Commit the changed `.html` files together with the script.
+
+Styles are in `assets/site.css`. The newsletter (`/insights/`) and dashboard (`/admin/`) are not affected.
+
+## Things you can add later
+1. **Client quote.** In `scripts/client-pages.mjs`, search for `const QUOTE` to change the quote or its caption, then run the script. Use only real words from a real client.
+2. **Your photo.** It's `assets/yacoub.jpg` (square, about 600×600). To change it, replace that file with the same name. If the file is missing, the "MY" initials show instead.
+3. **Google Analytics and Search Console.** Google Analytics (`G-BZ9JHBEVQV`) is on. Its tag is placed once, right after `<head>`, on every public page. The newsletter page has its own copy in `insights/index.html`, which also covers `/post/` links. The dashboard (`/admin/`) isn't tracked. At the top of `scripts/client-pages.mjs`:
+   - `GA4_ID`: the Analytics Measurement ID. Set it to `''` to switch Analytics off on the client pages.
+   - `GOOGLE_SITE_VERIFICATION`: in Search Console choose **HTML tag** and paste only the `content="…"` value.
+
+   Save, run `node scripts/client-pages.mjs`, and commit.
+
+   **Cookie banner:** visitors see a cookie banner with Accept and Decline (`assets/consent.js`). Until they click Accept, Analytics runs in Google Consent Mode with cookies off. Their choice is saved in their browser, and **Cookie settings** in the footer reopens the banner. To change the banner text, edit `assets/consent.js`.
+4. **Share image.** `assets/og-client.png` (1200×630) is the preview LinkedIn and others show for the client pages.
 
 ## Newsletter settings
 **Dashboard → Settings** has two new switches. Both are off for now:
