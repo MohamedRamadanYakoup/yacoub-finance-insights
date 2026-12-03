@@ -11,6 +11,7 @@
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/assets/common.js"></script>
+<script src="/assets/clients.js"></script>
 <style>
 body{background:var(--teal-900);color:#e3eeec}
 .shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
@@ -208,7 +209,7 @@ async function route(reload){
   if(!AUTH.isAdmin) return renderLock();
   const [a,b]=location.hash.replace(/^#\/?/,'').split('/');
   if(a!=='edit'&&a!=='new') draft=null;
-  const views={posts:viewPosts,calendar:viewCalendar,plan:viewPlan,settings:viewSettings};
+  const views={posts:viewPosts,calendar:viewCalendar,plan:viewPlan,settings:viewSettings,clients:viewClients,pulse:viewPulse,profile:viewProfile};
   if(a==='new'||a==='edit') return renderEditor(a==='edit'?b:null, a==='new'?b:null);
   render(views[a]?a:'dashboard', (views[a]||viewDashboard)());
 }
@@ -222,6 +223,10 @@ function render(active, inner){
       ${item('posts','#/posts','☰','All issues',`<span class="count">${S.posts.length}</span>`)}
       ${item('calendar','#/calendar','▦','Calendar',`<span class="count">${n.sch}</span>`)}
       ${item('settings','#/settings','⚙','Settings')}
+      <span class="sep"></span>
+      ${item('clients','#/clients','◎','Clients',CL.loaded&&!CL.error?`<span class="count">${clCounts().due||0}</span>`:'')}
+      ${item('pulse','#/pulse','∿','Market pulse')}
+      ${item('profile','#/profile','☷','Business profile')}
       <span class="sep"></span>
       <a href="/insights/" target="_blank" rel="noopener"><span>↗</span>View blog</a><a onclick="signOut()"><span>↪</span>Sign out</a></nav>
     <div class="bottom">${CLOUD?`<div class="chipst cloud"><i></i>Supabase · online</div>${esc(AUTH.user?.email||'')}`:`<div class="chipst local"><i></i>Local mode · this browser</div>Add Supabase keys to config.js to publish online.`}</div>
