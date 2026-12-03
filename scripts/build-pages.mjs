@@ -3,6 +3,7 @@
 //  • creates /post/<slug>/index.html for every live issue, with its own title, description and image
 //    so LinkedIn and Google show a proper preview
 //  • creates 404.html (so new links work instantly) and sitemap.xml
+//  • the newsletter app lives in insights/index.html; the client pages (/, /services/, …) are plain HTML
 // Runs automatically from .github/workflows/pages.yml — you never need to run it by hand.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +18,7 @@ for (const name of fs.readdirSync('.')) {
   fs.cpSync(name, path.join(OUT, name), { recursive: true });
 }
 
-const html = fs.readFileSync('index.html', 'utf8');
+const html = fs.readFileSync('insights/index.html', 'utf8');
 fs.writeFileSync(path.join(OUT, '404.html'), html);
 
 const cfgText = fs.existsSync('config.js') ? fs.readFileSync('config.js', 'utf8') : '';
@@ -59,7 +60,9 @@ for (const p of posts) {
   fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/<!--OG-->[\s\S]*?<!--\/OG-->/, og));
 }
 
-const urls = [`${SITE}/`, ...posts.map(p => `${SITE}/post/${encodeURIComponent(p.slug)}`)];
+// client pages first (most important for Google), then the newsletter and every live issue
+const PAGES = ['/', '/services/', '/how-it-works/', '/contact/', '/insights/'];
+const urls = [...PAGES.map(u => `${SITE}${u}`), ...posts.map(p => `${SITE}/post/${encodeURIComponent(p.slug)}`)];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`Built ${posts.length} issue preview page(s).`);

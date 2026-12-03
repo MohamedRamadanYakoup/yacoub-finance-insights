@@ -11,7 +11,8 @@
 <meta property="og:title" content="Finance Insights — Weekly insights for finance professionals">
 <meta property="og:description" content="Practical weekly articles on FP&amp;A, controls, month-end close, AI in finance and finance careers.">
 <meta property="og:image" content="https://mohamedyacoub.com/assets/og-default.png">
-<meta property="og:url" content="https://mohamedyacoub.com/">
+<meta property="og:url" content="https://mohamedyacoub.com/insights/">
+<link rel="canonical" href="https://mohamedyacoub.com/insights/">
 <meta name="twitter:card" content="summary_large_image">
 <!--/OG-->
 <meta name="theme-color" content="#0A4840">
@@ -185,7 +186,7 @@ footer nav a{color:#cfe0de;text-decoration:none;font-weight:600}
 <div class="progress" id="progress"></div>
 <header class="nav" id="nav"></header>
 <main id="view"><section class="hero"><div class="in"><div><div class="skel" style="height:30px;width:220px"></div><div class="skel" style="height:120px;margin:24px 0"></div><div class="skel" style="height:60px;width:80%"></div></div><div class="skel" style="height:380px;border-radius:22px"></div></div></section></main>
-<div class="fab"><a class="edit" id="editBtn" style="display:none">✎ Edit issue</a><button class="top" id="topBtn" aria-label="Back to top" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button></div>
+<div class="fab"><a class="edit" id="editBtn" style="display:none">✎ Edit issue</a><button class="top" id="topBtn" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button></div>
 <footer id="foot"></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -193,6 +194,8 @@ footer nav a{color:#cfe0de;text-decoration:none;font-weight:600}
 const LI_ICON='<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>';
 const SEARCH_ICON='<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg>';
 const PAGE=9;
+const BOOK_URL='https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/';
+const HOME='/insights/';
 let filter='All', query='', shown=PAGE, homeScroll=0, spy=null;
 const live=()=>S.posts.filter(isLive).sort((a,b)=>new Date(b.publishAt)-new Date(a.publishAt));
 const upcoming=()=>(CLOUD?S.upcoming:S.posts.filter(p=>p.status==='scheduled'&&!isLive(p)).sort((a,b)=>new Date(a.publishAt)-new Date(b.publishAt)));
@@ -201,20 +204,21 @@ const cats=()=>{const m={};live().forEach(p=>m[p.category]=(m[p.category]||0)+1)
 /* ---------- shell ---------- */
 function renderShell(){
   const s=S.settings, dark=document.documentElement.dataset.theme==='dark';
-  $('#nav').innerHTML=`<div class="in">${brandHTML('','/')}
-    <nav class="links" aria-label="Main"><a href="/" data-link data-scroll="issues">Issues</a><a href="/" data-link data-scroll="topics">Topics</a>
-      <a class="sub" href="${esc(s.linkedin)}" target="_blank" rel="noopener">${LI_ICON} Subscribe</a></nav>
+  $('#nav').innerHTML=`<div class="in">${brandHTML('','/insights/')}
+    <nav class="links" aria-label="Main"><a href="/">Home</a><a href="/services/">Services</a><a href="/insights/" data-link data-scroll="issues">Issues</a><a href="${esc(s.linkedin)}" target="_blank" rel="noopener">${LI_ICON} Subscribe</a>
+      <a class="sub" href="${BOOK_URL}" target="_blank" rel="noopener">Book your free Health Check →</a></nav>
     <div class="tools" style="display:flex;gap:8px"><button class="ibtn" id="themeBtn" aria-label="Switch light or dark mode" onclick="toggleTheme()">${dark?'☀':'☾'}</button>
     <button class="ibtn menu-btn" aria-label="Menu" onclick="$('#nav').classList.toggle('open')">☰</button></div></div>
-    <div class="mnav"><a href="/" data-link data-scroll="issues">Issues</a><a href="/" data-link data-scroll="topics">Topics</a><a href="${esc(s.linkedin)}" target="_blank" rel="noopener">Subscribe on LinkedIn</a></div>`;
-  $('#foot').innerHTML=`${brandHTML(s.tagline,'/')}<nav><a href="/" data-link>All issues</a><a href="${esc(s.linkedin)}" target="_blank" rel="noopener">LinkedIn newsletter</a></nav>
+    <div class="mnav"><a href="/">Home</a><a href="/services/">Services &amp; pricing</a><a href="/insights/" data-link data-scroll="issues">Issues</a><a href="/insights/" data-link data-scroll="topics">Topics</a><a href="${esc(s.linkedin)}" target="_blank" rel="noopener">Subscribe on LinkedIn</a><a href="${BOOK_URL}" target="_blank" rel="noopener">Book your free Health Check →</a></div>`;
+  $('#foot').innerHTML=`${brandHTML(s.tagline,'/insights/')}<nav><a href="/">Home</a><a href="/services/">Services &amp; pricing</a><a href="/insights/" data-link>All issues</a><a href="${esc(s.linkedin)}" target="_blank" rel="noopener">LinkedIn newsletter</a><a href="/contact/">Contact</a></nav>
+    <p style="margin:6px 0 18px"><a class="btn gold" href="${BOOK_URL}" target="_blank" rel="noopener">Book your free Health Check →</a></p>
     <div>© ${now().getFullYear()} ${esc(s.author)} · ${esc(s.blogName)}</div>`;
 }
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('fi_theme',t);$('#themeBtn').textContent=t==='dark'?'☀':'☾'}
 function setMeta(title,desc){document.title=title;const m=document.querySelector('meta[name=description]');if(m&&desc)m.setAttribute('content',desc)}
 
 /* ---------- router (clean links: /  and  /post/slug) ---------- */
-function nav(href,opts={}){ if(location.pathname==='/'||location.pathname==='/index.html') homeScroll=scrollY;
+function nav(href,opts={}){ if(/^\/insights\/?(index\.html)?$/.test(location.pathname)) homeScroll=scrollY;
   history.pushState({},'',href); render(opts) }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-link]'); if(!a||e.ctrlKey||e.metaKey||e.shiftKey||a.target==='_blank')return;
@@ -227,7 +231,7 @@ function render(opts={}){
   const path=decodeURIComponent(location.pathname.replace(/\/index\.html$/,'/'));
   const m=path.match(/^\/post\/([^/]+)\/?$/);
   if(m) renderPost(m[1]);
-  else if(path==='/'||path==='') renderHome();
+  else if(path==='/insights/'||path==='/insights') renderHome();
   else renderNotFound();
   if(opts.scrollTo){ requestAnimationFrame(()=>document.getElementById(opts.scrollTo)?.scrollIntoView({behavior:'smooth'})) }
   else if(opts.back&&!m){ requestAnimationFrame(()=>scrollTo(0,homeScroll)) }
@@ -243,10 +247,10 @@ function renderHome(){
   $('#view').innerHTML=`
   <section class="hero"><div class="glow" style="width:320px;height:320px;background:#C9A86A;top:-90px;left:-90px"></div><div class="glow" style="width:300px;height:300px;background:#2d9b9d;bottom:-90px;right:10%"></div>
    <div class="in"><div>
-    <span class="kicker"><i></i> New issue every ${DAYS[s.weeklyDay]}</span>
-    <h1>Practical finance,<br><span>one insight</span> a week.</h1>
+    <span class="kicker"><i></i> ${s.showCadence?`New issue every ${DAYS[s.weeklyDay]}`:'The Finance Insights newsletter'}</span>
+    <h1>Practical finance,<br><span>one insight</span> ${s.showCadence?'a week.':'at a time.'}</h1>
     <p class="lead">${esc(s.tagline)} FP&amp;A, controls, month-end close, AI in finance and career growth — written for people who do the work.</p>
-    <div class="stats"><div><b>${lastIssue||L.length}</b><span>Latest issue</span></div><div><b>${L.length}</b><span>Issues online</span></div><div><b>${Object.keys(cm).length}</b><span>Topics</span></div>${reads?`<div><b>${reads.toLocaleString()}</b><span>Reads</span></div>`:''}</div>
+    <div class="stats"><div><b>${lastIssue||L.length}</b><span>Latest issue</span></div><div><b>${L.length}</b><span>Issues online</span></div><div><b>${Object.keys(cm).length}</b><span>Topics</span></div>${s.showReads&&reads?`<div><b>${reads.toLocaleString()}</b><span>Reads</span></div>`:''}</div>
    </div>
    ${f?`<a class="featured" href="${postUrl(f)}" data-link>${coverHTML(f)}<div class="body">
      <div class="meta"><b>LATEST ISSUE</b><span class="dot"></span>${fmtD(f.publishAt)}<span class="dot"></span>${readTime(f.content)} min read</div>
@@ -259,7 +263,7 @@ function renderHome(){
       <label class="search">${SEARCH_ICON}<input type="search" placeholder="Search issues…" aria-label="Search issues" value="${esc(query)}" oninput="query=this.value;shown=PAGE;renderGrid()"></label></div>
     <div class="grid" id="grid"></div><div class="more" id="more"></div></div>
    <aside class="side">
-    <div class="box brandbox">${markSVG()}<b style="letter-spacing:2px;font-weight:900">FINANCE INSIGHTS</b><p>A new practical issue every ${DAYS[s.weeklyDay]}. Join the newsletter on LinkedIn.</p>
+    <div class="box brandbox">${markSVG()}<b style="letter-spacing:2px;font-weight:900">FINANCE INSIGHTS</b><p>${s.showCadence?`A new practical issue every ${DAYS[s.weeklyDay]}.`:'Practical issues on FP&amp;A, controls and AI in finance.'} Join the newsletter on LinkedIn.</p>
       <a class="li-cta" href="${esc(s.linkedin)}" target="_blank" rel="noopener">${LI_ICON} Subscribe on LinkedIn</a></div>
     ${s.showUpcoming&&up.length?`<div class="box"><h5>Coming up</h5>${up.map(p=>{const d=new Date(p.publishAt);return `<div class="up-item"><div class="up-date"><span>${d.toLocaleDateString('en-GB',{month:'short'})}</span><b>${d.getDate()}</b></div><div><p>${esc(p.title)}</p><small>${p.issue?'Issue '+p.issue+' · ':''}${esc(p.category)} · ${countdown(p.publishAt)}</small></div></div>`}).join('')}</div>`:''}
     <div class="box" id="topics"><h5>Topics</h5>${Object.entries(cm).map(([c,n])=>`<button class="topic-row" data-cat="${esc(c)}" onclick="setFilter(this.dataset.cat,true)"><span style="background:none;padding:0;font-size:14px;font-weight:600"><i style="background:${catColor(c)}"></i>${esc(c)}</span><span>${n}</span></button>`).join('')}</div>
@@ -278,7 +282,7 @@ function renderGrid(){
 const cardHTML=p=>`<a class="card" href="${postUrl(p)}" data-link>${coverHTML(p)}<div class="body">
   <div class="meta">${p.issue?`<b>ISSUE ${p.issue}</b><span class="dot"></span>`:''}${fmtD(p.publishAt)}<span class="dot"></span>${readTime(p.content)} min</div>
   <h4>${esc(p.title)}</h4><p>${esc(p.excerpt)}</p>
-  <div class="foot"><span>${(p.tags||[]).filter(t=>t!=='FinanceInsights').slice(0,2).map(t=>'#'+esc(t)).join(' ')}</span>${p.views?`<span>◉ ${p.views}</span>`:''}</div></div></a>`;
+  <div class="foot"><span>${(p.tags||[]).filter(t=>t!=='FinanceInsights').slice(0,2).map(t=>'#'+esc(t)).join(' ')}</span>${S.settings.showReads&&p.views?`<span>◉ ${p.views}</span>`:''}</div></div></a>`;
 
 /* ---------- article ---------- */
 function renderPost(slug){
@@ -294,7 +298,7 @@ function renderPost(slug){
   setMeta(`${p.title} — ${s.blogName}`, p.excerpt);
   $('#view').innerHTML=`${preview?`<div class="banner">Preview — this issue is ${p.status==='scheduled'?'scheduled for '+fmtDT(p.publishAt):'not published yet'}. Only you can see it.</div>`:''}
   <div class="art-wrap"><article class="article" id="article">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/" data-link>Finance Insights</a><span>›</span><span>${esc(p.category)}</span>${p.issue?`<span>›</span><span>Issue ${p.issue}</span>`:''}</nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/insights/" data-link>Finance Insights</a><span>›</span><span>${esc(p.category)}</span>${p.issue?`<span>›</span><span>Issue ${p.issue}</span>`:''}</nav>
     ${coverHTML(p)}
     <div class="meta">${p.issue?`<b>ISSUE ${p.issue}</b><span class="dot"></span>`:''}${esc(p.category)}<span class="dot"></span>${p.publishAt?fmtD(p.publishAt):'Draft'}<span class="dot"></span>${readTime(p.content)} min read</div>
     <h1 dir="auto">${esc(p.title)}</h1><p class="excerpt" dir="auto">${esc(p.excerpt)}</p>
@@ -304,7 +308,7 @@ function renderPost(slug){
     <div class="share"><b>Share this issue</b>
       <a class="sbtn li" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.origin+postUrl(p))}">${LI_ICON} LinkedIn</a>
       <button class="sbtn" onclick="navigator.clipboard.writeText('${location.origin}${postUrl(p)}');toast('Link copied')">🔗 Copy link</button></div>
-    <section class="subscribe">${markSVG()}<div><h4>Enjoyed this issue?</h4><p>Get the next Finance Insights issue every ${DAYS[s.weeklyDay]} — subscribe to the newsletter on LinkedIn.</p></div>
+    <section class="subscribe">${markSVG()}<div><h4>Enjoyed this issue?</h4><p>${s.showCadence?`Get the next Finance Insights issue every ${DAYS[s.weeklyDay]}`:'Get the next Finance Insights issue'} — subscribe to the newsletter on LinkedIn.</p></div>
       <a class="btn gold" href="${esc(s.linkedin)}" target="_blank" rel="noopener">${LI_ICON} Subscribe</a></section>
     ${rel.length?`<section class="related"><h3>Keep reading</h3><div class="grid">${rel.map(cardHTML).join('')}</div></section>`:''}
     <nav class="navpair" aria-label="More issues">${older?`<a href="${postUrl(older)}" data-link><small>← Previous issue</small><p>${esc(older.title)}</p></a>`:'<span></span>'}
@@ -320,7 +324,7 @@ function renderPost(slug){
   if(location.hash&&location.hash.length>1){requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())}
 }
 function renderNotFound(post){ setMeta('Not found — Finance Insights');
-  $('#view').innerHTML=`<div class="nf">${markSVG()}<h1>${post?'Issue not available':'Page not found'}</h1><p>${post?'This issue has not been published yet, or the link has changed.':'The page you are looking for does not exist.'}</p><a class="btn gold" href="/" data-link>← Browse all issues</a></div>` }
+  $('#view').innerHTML=`<div class="nf">${markSVG()}<h1>${post?'Issue not available':'Page not found'}</h1><p>${post?'This issue has not been published yet, or the link has changed.':'The page you are looking for does not exist.'}</p><a class="btn gold" href="/insights/" data-link>← Browse all issues</a></div>` }
 
 /* ---------- reading progress + back to top (no auto refresh while reading) ---------- */
 addEventListener('scroll',()=>{

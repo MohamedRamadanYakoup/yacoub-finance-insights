@@ -223,7 +223,7 @@ function render(active, inner){
       ${item('calendar','#/calendar','▦','Calendar',`<span class="count">${n.sch}</span>`)}
       ${item('settings','#/settings','⚙','Settings')}
       <span class="sep"></span>
-      <a href="/" target="_blank" rel="noopener"><span>↗</span>View blog</a><a onclick="signOut()"><span>↪</span>Sign out</a></nav>
+      <a href="/insights/" target="_blank" rel="noopener"><span>↗</span>View blog</a><a onclick="signOut()"><span>↪</span>Sign out</a></nav>
     <div class="bottom">${CLOUD?`<div class="chipst cloud"><i></i>Supabase · online</div>${esc(AUTH.user?.email||'')}`:`<div class="chipst local"><i></i>Local mode · this browser</div>Add Supabase keys to config.js to publish online.`}</div>
   </aside><main class="main" id="main">${inner}</main></div>`;
   if(active==='posts') renderRows();
@@ -242,7 +242,7 @@ function renderLock(){
    :`<p>Local mode — enter your PIN.<br><small>Default 1234 · add Supabase keys to config.js to publish online.</small></p>
    <input id="pin" class="ainput" type="password" maxlength="8" placeholder="PIN" style="text-align:center;letter-spacing:10px;font-size:20px" onkeydown="if(event.key==='Enter')unlock()">
    <button class="abtn gold" style="width:100%;justify-content:center" onclick="unlock()">Unlock</button>`}
-  <a class="abtn" style="width:100%;justify-content:center;margin-top:8px" href="/">← Back to blog</a></div></div>`;
+  <a class="abtn" style="width:100%;justify-content:center;margin-top:8px" href="/insights/">← Back to blog</a></div></div>`;
   setTimeout(()=>($('#em')||$('#pin'))?.focus(),50);
 }
 async function signIn(){const b=$('#signBtn');b.disabled=true;
@@ -509,12 +509,14 @@ function viewSettings(){const s=S.settings;
   <div><div class="panel" style="margin-bottom:20px"><h3>Weekly issue day</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label for="s_day">Day</label><select class="ainput" id="s_day">${DAYS.map((d,i)=>`<option value="${i}" ${i==s.weeklyDay?'selected':''}>${d}</option>`).join('')}</select></div>
     <div class="field"><label for="s_time">Time</label><input type="time" class="ainput" id="s_time" value="${s.weeklyTime}"></div></div>
-    <label class="check"><input type="checkbox" id="s_up" ${s.showUpcoming?'checked':''}> Show “Coming up” on the blog</label></div>
+    <label class="check"><input type="checkbox" id="s_up" ${s.showUpcoming?'checked':''}> Show “Coming up” on the blog</label>
+    <label class="check"><input type="checkbox" id="s_cad" ${s.showCadence?'checked':''}> Show “New issue every …” on the blog (turn on once you publish weekly again)</label>
+    <label class="check"><input type="checkbox" id="s_reads" ${s.showReads?'checked':''}> Show public read counts on the blog</label></div>
     <div class="panel" style="margin-bottom:20px"><h3>Your dashboard</h3><p class="hint" style="margin:0">Bookmark <b style="color:var(--gold-l)">${esc(location.origin)}/admin/</b> — there is no dashboard button on the public blog.${CLOUD?`<br>Signed in as ${esc(AUTH.user?.email)}.`:''}</p>
       ${CLOUD?'':`<div class="field" style="margin-top:12px"><label for="s_pin">Local PIN</label><input class="ainput" id="s_pin" value="${esc(s.pin)}" maxlength="8"></div>`}</div>
     <div class="panel"><h3>Backup</h3><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="abtn" onclick="exportData()">⬇ Export JSON</button></div><p class="hint">Downloads every issue and your settings as one file.</p></div></div></div>
   <button class="abtn gold" style="padding:13px 26px" onclick="saveSettings()">Save settings</button>`}
-async function saveSettings(){const s={...S.settings,blogName:$('#s_name').value||'Finance Insights',tagline:$('#s_tag').value,author:$('#s_author').value||'Author',role:$('#s_role').value,linkedin:$('#s_li').value,weeklyDay:+$('#s_day').value,weeklyTime:$('#s_time').value||'08:00',showUpcoming:$('#s_up').checked};
+async function saveSettings(){const s={...S.settings,blogName:$('#s_name').value||'Finance Insights',tagline:$('#s_tag').value,author:$('#s_author').value||'Author',role:$('#s_role').value,linkedin:$('#s_li').value,weeklyDay:+$('#s_day').value,weeklyTime:$('#s_time').value||'08:00',showUpcoming:$('#s_up').checked,showCadence:$('#s_cad').checked,showReads:$('#s_reads').checked};
   if($('#s_pin'))s.pin=$('#s_pin').value||'1234';
   act(async()=>{await DB.saveSettings(s);await DB.log('⚙','Settings updated')},'Settings saved')}
 function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({settings:S.settings,posts:S.posts},null,2)],{type:'application/json'}));a.download=`finance-insights-backup-${dayKey(now())}.json`;a.click()}
