@@ -45,13 +45,28 @@ The site now has client pages in plain HTML, so Google can read them:
 | `/services/` | `services/index.html` |
 | `/how-it-works/` | `how-it-works/index.html` |
 | `/contact/` | `contact/index.html` |
+| `/privacy/` | `privacy/index.html` |
 | `/insights/` (the newsletter) | `insights/index.html` |
 
 Old issue links (`/post/...`) still work. The publisher adds every page to `sitemap.xml`.
 
-## Two things left to add
-1. **Client quote.** Search `index.html` for `CLIENT QUOTE`. Paste a real quote and the client's name, then remove the `<!--` and `-->` around it.
-2. **Your photo.** Upload a square photo as `assets/yacoub.jpg`. Then, in `index.html` and `contact/index.html`, search for `PHOTO` and swap the `MY` box for the `<img>` line written in the comment.
+## Changing the client pages
+The client pages are **generated**. Don't edit `index.html`, `services/`, `how-it-works/`, `contact/` or `privacy/` by hand, because your changes would be overwritten.
+1. Change the text in **`scripts/client-pages.mjs`** (the source for all client pages).
+2. From the repository folder, run `node scripts/client-pages.mjs`.
+3. Commit the changed `.html` files together with the script.
+
+Styles are in `assets/site.css`. The newsletter (`/insights/`) and dashboard (`/admin/`) are not affected.
+
+## Things you can add later
+1. **Client quote.** In `scripts/client-pages.mjs`, search for `CLIENT QUOTE`. Paste a real quote and the client's name, remove the `<!--` and `-->` around it, then run the script.
+2. **Your photo.** It's `assets/yacoub.jpg` (square, about 600×600). To change it, replace that file with the same name. If the file is missing, the "MY" initials show instead.
+3. **Google Search Console and Google Analytics.** At the top of `scripts/client-pages.mjs`:
+   - `GOOGLE_SITE_VERIFICATION`: in Search Console choose **HTML tag** and paste only the `content="…"` value.
+   - `GA4_ID`: your Google Analytics 4 Measurement ID, for example `G-XXXXXXXXXX`.
+   
+   Save, run `node scripts/client-pages.mjs`, and commit. Leave a value empty (`''`) to switch it off. If you turn on Analytics, mention it in the privacy policy (in the same script).
+4. **Share image.** `assets/og-client.png` (1200×630) is the preview LinkedIn and others show for the client pages.
 
 ## Newsletter settings
 **Dashboard → Settings** has two new switches. Both are off for now:

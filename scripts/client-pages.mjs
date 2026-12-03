@@ -373,8 +373,8 @@ const ctCrumb = [['/contact/', 'Contact']];
 page({
   file: 'contact/index.html', url: '/contact/', cur: '/contact/',
   title: 'Contact &amp; about Mohamed Yacoub | Finance Insights',
-  desc: 'Book a free Financial Health Check or email Mohamed Yacoub, accountant and Business Partner CFO for SMEs using QuickBooks Online. Background, credentials and LinkedIn.',
-  ld: [{ '@context': 'https://schema.org', '@type': 'Person', name: 'Mohamed Yacoub', url: SITE + '/contact/', email: EMAIL, sameAs: [LI], jobTitle: 'Accountant & Business Partner CFO', alumniOf: 'Helwan University' }, crumbLD(ctCrumb)],
+  desc: 'Book a free Financial Health Check or email Mohamed Yacoub, Business Partner CFO for SMEs using QuickBooks Online. Background, credentials and LinkedIn.',
+  ld: [{ '@context': 'https://schema.org', '@type': 'Person', name: 'Mohamed Yacoub', url: SITE + '/contact/', email: EMAIL, sameAs: [LI], jobTitle: 'Business Partner CFO', alumniOf: 'Helwan University' }, crumbLD(ctCrumb)],
   body: `
 <section class="hero page"><div class="wrap">
   ${crumbs(ctCrumb)}
@@ -394,12 +394,12 @@ page({
 
 <section class="sec" id="about"><div class="wrap">
   <span class="eyebrow">About Yacoub</span>
-  <h2>An accountant who turns books into decisions</h2>
+  <h2>A Business Partner CFO who turns books into decisions</h2>
   <div class="about">
     ${PHOTO}
     <div>
       <h3>Mohamed Yacoub</h3>
-      <p class="role">Accountant &amp; Business Partner CFO · Finance Insights</p>
+      <p class="role">Business Partner CFO · Finance Insights</p>
       <p>I manage the books for car dealerships in the United States: their QuickBooks Online, the full accounting cycle and their financial planning. For those clients we reconciled around 40,000 entries, recovered around $10M and cut the monthly close from 10 days to 3.</p>
       <p>My background is FP&amp;A and financial reporting: budgeting, forecasting and cash flow planning, monthly management reporting, month-end and year-end close, balance sheet reconciliations and audit support. I also build Power BI dashboards and automations, and I’ve implemented and migrated finance systems, so your reporting can refresh itself.</p>
       <p>I also write <a class="link" href="${NEWS}">Finance Insights</a>, a newsletter on FP&amp;A, controls, month-end close and AI in finance.</p>
