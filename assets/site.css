@@ -249,3 +249,25 @@ p.small,.small{font-size:13.5px;color:#5d7273;margin-top:12px}
   .contact dl{grid-template-columns:1fr;gap:2px}.contact dd{margin-bottom:12px;overflow-wrap:normal}
 }
 @media(max-width:440px){.hd .wordmark small{font-size:8px;letter-spacing:.6px;white-space:nowrap}}
+
+/* story flow: problem list, bridge line, start path, next chapter */
+.pains{margin-top:30px;max-width:900px}
+.ticks.cols{columns:2;column-gap:40px}.ticks.cols li{break-inside:avoid;margin-top:0}
+.bridge{margin-top:26px;font-family:var(--serif);font-size:21px;line-height:1.45;color:var(--teal-700);max-width:760px;padding-left:18px;border-left:3px solid var(--gold)}
+.path{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px;max-width:860px;counter-reset:none}
+.path li{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px;position:relative}
+.path li b{display:block;color:var(--gold);font-size:14.5px}
+.path li span{display:block;color:#c9dbd9;font-size:13.5px;margin-top:3px}
+.next-sec{padding:0 0 76px}
+.sec.alt+.next-sec,.sec.dark+.next-sec{padding-top:56px}
+.next-step{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(10,46,47,.12);border-left:4px solid var(--gold);border-radius:var(--r);padding:26px 30px;transition:transform .15s,box-shadow .15s}
+.next-step:hover{transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(6,38,40,.5)}
+.next-step .eyebrow{color:var(--teal-500)}
+.next-step b{font-family:var(--serif);font-size:clamp(22px,2.6vw,30px);line-height:1.2;color:var(--teal-700)}
+.next-step span:not(.eyebrow){color:#4d6667;font-size:16px}
+.next-step i{grid-row:1/4;grid-column:2;font-style:normal;font-size:28px;color:var(--teal-900);background:var(--gold);width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+@media(max-width:640px){
+  .ticks.cols{columns:1}.path{grid-template-columns:1fr}
+  .bridge{font-size:18px}.next-sec{padding-bottom:56px}
+  .next-step{grid-template-columns:1fr;padding:22px}.next-step i{grid-row:auto;grid-column:auto;width:44px;height:44px;font-size:22px;margin-top:8px}
+}

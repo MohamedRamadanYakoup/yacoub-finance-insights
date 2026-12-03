@@ -38,7 +38,7 @@ const mark = `<img class="mark" src="/assets/mark.svg" alt="" width="42" height=
 const brand = `<a class="brand" href="/" aria-label="Finance Insights by Mohamed Yacoub, home">${mark}<div class="wordmark"><span class="chev">▲</span><b>FINANCE</b><b>INSIGHTS</b><small>by Mohamed Yacoub</small></div></a>`;
 const bookBtn = (label = 'Book your free Health Check', cls = '') =>
   `<a class="cta ${cls}" href="${BOOK}" target="_blank" rel="noopener">${label} <span aria-hidden="true">→</span></a>`;
-const NAV = [['/', 'Home'], ['/services/', 'Services & pricing'], ['/how-it-works/', 'How it works'], [NEWS, 'Insights'], ['/contact/', 'Contact']];
+const NAV = [['/', 'Home'], ['/how-it-works/', 'How it works'], ['/services/', 'Services & pricing'], ['/contact/', 'About & contact'], [NEWS, 'Insights']];
 
 const header = cur => `<a class="skip" href="#main">Skip to content</a>
 <header class="hd" id="hd"><div class="wrap">${brand}
@@ -135,6 +135,11 @@ const steps3 = `<div class="grid g3 steps">
     <div class="card">${icon('doc')}<h3>Your summary &amp; plan</h3><p>A written summary, a fixed-price clean-up quote if needed, and a recommended monthly plan.</p></div>
   </div>`;
 
+/* ---------- next chapter: each page hands the reader to the next one ---------- */
+const nextStep = (href, label, title, text) => `<section class="sec next-sec"><div class="wrap">
+  <a class="next-step" href="${href}"><span class="eyebrow">Next: ${label}</span><b>${title}</b><span>${text}</span><i aria-hidden="true">→</i></a>
+</div></section>`;
+
 /* ---------- hero visual: a sample report, clearly labelled ---------- */
 const bars = [42, 55, 48, 61, 58, 66, 72, 69, 77, 74, 81, 86, 90];
 const chart = `<svg viewBox="0 0 260 90" class="spark" role="img" aria-label="Sample 13-week cash forecast trending upward">
@@ -183,29 +188,37 @@ page({
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <span class="eyebrow">What I deliver</span>
-  <h2>One partner for your entire finance function</h2>
-  <p class="intro">Instead of juggling a bookkeeper, an accountant and a consultant, you get one accountable partner who runs the full accounting cycle and turns it into decisions.</p>
-  <div class="grid g4">
-    <div class="card">${icon('ledger')}<h3>Bookkeeping &amp; monthly close</h3><p>The full accounting cycle in QuickBooks Online: recording, reconciliations, accruals, payables and receivables, and a clean monthly close.</p></div>
-    <div class="card">${icon('chart')}<h3>Insights &amp; reporting</h3><p>A plain-language monthly report and KPI dashboard: margins, spending, collections, cash, and what changed and why.</p></div>
-    <div class="card">${icon('forecast')}<h3>Budgeting &amp; forecasting</h3><p>Annual budget, budget vs. actual, a rolling 13-week cash forecast and scenarios for hires, prices, expansion or financing.</p></div>
-    <div class="card">${icon('auto')}<h3>AI &amp; automation</h3><p>Bank rules, receipt and bill capture, invoice reminders, approval flows and reports that refresh themselves.</p></div>
-  </div>
+  <span class="eyebrow">Sound familiar?</span>
+  <h2>When the books run late, every decision is a guess</h2>
+  <p class="intro">Most growing businesses don’t have a numbers problem. They have a visibility problem: the books are weeks behind, reports arrive as raw spreadsheets, and nobody explains what changed or why.</p>
+  <div class="card pains">${tick(['Profit looks healthy, yet cash keeps running short', 'Unpaid invoices sit uncollected for months', 'Rising and duplicate costs go unnoticed', 'Year-end, tax advisor and bank requests turn into a scramble'], 'bad cols')}</div>
+  <p class="bridge">The fix isn’t another app. It’s one person who owns your numbers from the first entry to the final decision.</p>
 </div></section>
 
 <section class="sec alt"><div class="wrap">
-  <span class="eyebrow">How it works</span>
-  <h2>Start with a free Financial Health Check</h2>
-  <p class="intro">A no-obligation review of your books. You leave with a short written summary of what is working, where the gaps are, and what to fix first.</p>
-  ${steps3}
-  <p class="more"><a class="link" href="/how-it-works/">See the 90-day plan and FAQ →</a></p>
+  <span class="eyebrow">The solution</span>
+  <h2>One partner for your entire finance function</h2>
+  <p class="intro">Instead of juggling a bookkeeper, an accountant and a consultant, you get one accountable partner who runs the full accounting cycle and turns it into decisions.</p>
+  <div class="grid g4">
+    <div class="card">${icon('ledger')}<h3>Accurate books</h3><p>The full accounting cycle in QuickBooks Online: recording, reconciliations, accruals, payables and receivables, and a clean monthly close.</p></div>
+    <div class="card">${icon('chart')}<h3>Clear insight</h3><p>A plain-language monthly report and KPI dashboard: margins, spending, collections, cash, and what changed and why.</p></div>
+    <div class="card">${icon('forecast')}<h3>A plan ahead</h3><p>Annual budget, budget vs. actual, a rolling 13-week cash forecast and scenarios for hires, prices, expansion or financing.</p></div>
+    <div class="card">${icon('auto')}<h3>Less manual work</h3><p>Bank rules, receipt and bill capture, invoice reminders, approval flows and reports that refresh themselves.</p></div>
+  </div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <span class="eyebrow">Plans</span>
+  <span class="eyebrow">Your first step</span>
+  <h2>It starts with a free Financial Health Check</h2>
+  <p class="intro">Before you commit to anything, I review your books. You leave with a short written summary of what is working, where the gaps are, and what to fix first.</p>
+  ${steps3}
+  <p class="more"><a class="link" href="/how-it-works/">See what happens in your first 90 days →</a></p>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">Then, a plan that fits</span>
   <h2>Fixed monthly fees, no hourly surprises</h2>
-  <p class="intro">Prices in USD. Your plan is confirmed after the free Health Check, based on your real volume. Pay annually and save 10%.</p>
+  <p class="intro">After the Health Check, you choose the level of support you need. Prices in USD, confirmed on your real volume. Pay annually and save 10%.</p>
   <div class="grid g3 mini">
     <a class="card" href="/services/#plans"><h3>Essentials</h3><div class="price">$450<small>/mo</small></div><p>Accurate, on-time books for owner-run businesses.</p></a>
     <a class="card pop" href="/services/#plans"><span class="badge">Most popular</span><h3>Growth</h3><div class="price">$1,200<small>/mo</small></div><p>Books, monthly insights and a cash forecast for growing SMEs.</p></a>
@@ -214,8 +227,8 @@ page({
   <p class="more"><a class="link" href="/services/">Compare what each plan includes →</a></p>
 </div></section>
 
-<section class="sec alt"><div class="wrap">
-  <span class="eyebrow">About</span>
+<section class="sec"><div class="wrap">
+  <span class="eyebrow">Who you’ll work with</span>
   <h2>Hi, I’m Yacoub</h2>
   <div class="about">
     ${PHOTO}
@@ -226,7 +239,9 @@ page({
       <p class="more"><a class="link" href="/contact/#about">More about me →</a></p>
     </div>
   </div>
-</div></section>`,
+</div></section>
+
+${nextStep('/how-it-works/', 'How it works', 'From messy books to a clear plan in 90 days', 'Walk through the Health Check, your first 90 days, and the results clients have seen.')}</div></section>`,
 });
 
 /* ================= SERVICES ================= */
@@ -254,6 +269,11 @@ page({
   <span class="eyebrow">Services &amp; pricing</span>
   <h1>Choose the level of support you need</h1>
   <p class="lead">Fixed monthly fees with clear limits, no hourly surprises. Prices in USD. Your final fee is confirmed after a free review of your books and volume.</p>
+  <ol class="path" aria-label="How clients usually start">
+    <li><b>1 · Free Health Check</b><span>30-minute call and a written summary</span></li>
+    <li><b>2 · Clean-up, if needed</b><span>a fixed-price project to get the books right</span></li>
+    <li><b>3 · Monthly plan</b><span>keep them accurate and turn them into decisions</span></li>
+  </ol>
   <div class="actions">${bookBtn()}</div>
 </div></section>
 
@@ -271,8 +291,8 @@ page({
 
 <section class="sec alt" id="projects"><div class="wrap">
   <span class="eyebrow">Fixed-price projects</span>
-  <h2>Start with a clean-up, then stay accurate</h2>
-  <p class="intro">Most clients start with a fixed-price project to get the books right, then move to a monthly plan to keep them that way.</p>
+  <h2>Books behind or messy? Start with a clean-up</h2>
+  <p class="intro">If the Health Check shows the books need work first, a fixed-price project gets them right. Then your monthly plan keeps them that way.</p>
   <div class="table"><table>
     <thead><tr><th scope="col">Project</th><th scope="col">Price</th></tr></thead>
     <tbody>
@@ -287,7 +307,9 @@ page({
     <div class="card"><h3>Regional pricing</h3><p>Prices shown are standard rates for North America and Europe (in USD or EUR). For businesses in the Gulf, Egypt and the wider Middle East, a regional price list is available. Ask for it when you book your Health Check.</p></div>
   </div>
   <div class="notice"><h3>What’s not included</h3><p>I don’t provide tax advice or tax filings, including income or corporate tax, VAT, sales tax or Zakat, and I don’t provide audit or assurance services. Instead, I keep your books accurate and tax-ready, and give your tax advisor or auditor the reports and schedules they need, on time.</p></div>
-</div></section>`,
+</div></section>
+
+${nextStep('/contact/', 'About &amp; contact', 'Meet the person behind your numbers', 'Learn about my background, then book your free Health Check or send me an email.')}`,
 });
 
 /* ================= HOW IT WORKS ================= */
@@ -311,7 +333,7 @@ page({
   ${crumbs(hiwCrumb)}
   <span class="eyebrow">How it works</span>
   <h1>Value from the first month, a clear plan by day 90</h1>
-  <p class="lead">Each phase builds on clean, accurate data. It starts with a free, no-obligation Financial Health Check.</p>
+  <p class="lead">Three steps: a free Health Check, a focused first 90 days, then a steady monthly rhythm. Each one builds on clean, accurate data.</p>
   <div class="actions">${bookBtn()}</div>
 </div></section>
 
@@ -326,23 +348,31 @@ page({
 </div></section>
 
 <section class="sec alt"><div class="wrap">
-  <span class="eyebrow">Step 1</span>
+  <span class="eyebrow">Step 1 · Free</span>
   <h2>Your free Financial Health Check</h2>
+  <p class="intro">Moving from the first picture to the second starts with an honest look at where your books stand today.</p>
   ${steps3}
 </div></section>
 
 <section class="sec" id="90-days"><div class="wrap">
-  <span class="eyebrow">Step 2</span>
+  <span class="eyebrow">Step 2 · Days 1–90</span>
   <h2>Your first 90 days</h2>
-  <p class="intro" style="margin-bottom:24px">You see value from the first month.</p>
+  <p class="intro" style="margin-bottom:24px">Once you choose a plan, we work in three phases. You see value from the first month.</p>
   <div class="phase"><div><div class="when">Days 1–30</div><h3>Get it right</h3></div><div>${tick(['Review and clean up the existing books, chart of accounts and opening balances', 'Reconcile every bank, card and loan account', 'Set up bank rules, receipt capture and a monthly close calendar'])}<p class="get">You get: an accurate set of financial statements you can trust, often for the first time.</p></div></div>
   <div class="phase"><div><div class="when">Days 31–60</div><h3>See clearly</h3></div><div>${tick(['First monthly insights report and KPI dashboard', 'Receivables review: who owes what, and a collections plan', 'Spending review: duplicate, unused and rising costs flagged'])}<p class="get">You get: a clear picture of how you earn, spend and collect, and a list of quick wins.</p></div></div>
   <div class="phase"><div><div class="when">Days 61–90</div><h3>Plan &amp; automate</h3></div><div>${tick(['Budget and 13-week cash forecast', 'Margin analysis by product, service, customer or location', 'First automations live: invoice reminders, approvals, self-refreshing reports'])}<p class="get">You get: a plan for growth, fewer manual hours, and early warning on cash gaps.</p></div></div>
   <p class="callout"><strong>After 90 days</strong> the books close on time every month, you review one clear report, and decisions about pricing, hiring and spending are made on real numbers.</p>
 </div></section>
 
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">Step 3 · Every month after</span>
+  <h2>A steady monthly rhythm</h2>
+  <p class="intro">After 90 days, the hard work is done. From then on, every month looks like this.</p>
+  ${tick(['Books closed and reported on a fixed schedule every month', 'One point of contact who knows your business', 'Plain-language reports, not just spreadsheets', 'Strict confidentiality and secure, read-only access where possible', 'Work across time zones for clients in North America, Europe and the Middle East'])}
+</div></section>
+
 <section class="sec dark" id="client-story"><div class="wrap">
-  <span class="eyebrow">Client story</span>
+  <span class="eyebrow">The proof · Client story</span>
   <h2>How we helped US car dealerships take control of their numbers</h2>
   <p class="intro">Dealerships are among the hardest businesses to account for: high volume, inventory, floor plan financing and thin margins. Here is what changed when we took over their books.</p>
   <div class="grid g3">${STATS6.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
@@ -355,21 +385,19 @@ page({
   <p class="fine">Results are anonymised and come from current US car dealership clients.</p>
 </div></section>
 
-<section class="sec alt"><div class="wrap">
-  <span class="eyebrow">Working together</span>
-  <h2>What you can expect</h2>
-  ${tick(['Books closed and reported on a fixed schedule every month', 'One point of contact who knows your business', 'Plain-language reports, not just spreadsheets', 'Strict confidentiality and secure, read-only access where possible', 'Work across time zones for clients in North America, Europe and the Middle East'])}
-</div></section>
+
 
 <section class="sec" id="faq"><div class="wrap">
   <span class="eyebrow">FAQ</span>
   <h2>Common questions</h2>
   <div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a.replace('the privacy policy', '<a class="link" href="/privacy/">the privacy policy</a>')}</p></details>`).join('\n    ')}</div>
-</div></section>`,
+</div></section>
+
+${nextStep('/services/', 'Services &amp; pricing', 'Choose the level of support you need', 'Compare the three monthly plans and the fixed-price projects, with clear limits and no hourly surprises.')}`,
 });
 
 /* ================= CONTACT ================= */
-const ctCrumb = [['/contact/', 'Contact']];
+const ctCrumb = [['/contact/', 'About & contact']];
 page({
   file: 'contact/index.html', url: '/contact/', cur: '/contact/',
   title: 'Contact &amp; about Mohamed Yacoub | Finance Insights',
