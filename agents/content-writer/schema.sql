@@ -2,7 +2,7 @@
 -- FINANCE INSIGHTS — Content agent (writes issues, plans the calendar,
 -- suggests improvements, asks you when unsure)
 -- Run once in Supabase → SQL Editor → New query → paste → Run.
--- Needs schema.sql and clients-agent.sql first (reuses the agent key).
+-- Needs supabase/schema.sql and agents/client-finder/schema.sql first (reuses the agent key).
 -- Safe to run again.
 -- =====================================================================
 

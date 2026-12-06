@@ -9,7 +9,7 @@ The content agent is your writer and editor for Finance Insights. Twice a week i
 **It never publishes or changes a live issue on its own.** Everything waits for you in **Dashboard → Content agent**.
 
 ## One-time setup
-In Supabase, open **SQL Editor → New query**, paste all of `supabase/content-agent.sql`, and select **Run**. It reuses the Client Finder's agent key, so you don't need a new key.
+In Supabase, open **SQL Editor → New query**, paste all of `agents/content-writer/schema.sql`, and select **Run**. It reuses the Client Finder's agent key, so you don't need a new key.
 
 ## Your routine (5–10 minutes, twice a week)
 Open **Dashboard → Content agent**:
@@ -24,6 +24,6 @@ You can edit the topics, audience, voice, cadence and length in **Content strate
 ## Files
 | File | Purpose |
 |---|---|
-| `supabase/content-agent.sql` | Approvals table and the agent's two API functions |
+| `agents/content-writer/schema.sql` | Approvals table and the agent's two API functions |
 | `assets/content.js` | The Content agent page in the dashboard |
-| `agent/CONTENT-PLAYBOOK.md` | The agent's instructions: planning, storytelling, review, questions |
+| `agents/content-writer/PLAYBOOK.md` | The agent's instructions: planning, storytelling, review, questions |

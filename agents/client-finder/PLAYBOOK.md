@@ -11,8 +11,7 @@ summary (step 6) and still save what you have.
 
 ## 0. Connection
 
-Network: this environment reaches only Supabase with `curl`. Use the WebSearch
-tool, and WebFetch or the web-fetch agent, for everything on the web.
+Use the WebSearch tool, and WebFetch (or `curl`), for everything on the web.
 
 - API: `https://iybmvgqfhuyotbbodiae.supabase.co/rest/v1/rpc/`
 - Send these headers on every call:

@@ -21,7 +21,7 @@ and send it with one click.
 ## One-time setup (about 10 minutes)
 
 **1. Create the tables.** In Supabase, open **SQL Editor → New query**, paste
-all of `supabase/clients-agent.sql`, and select **Run**.
+all of `agents/client-finder/schema.sql`, and select **Run**.
 
 **2. Create the agent key.** In the same SQL Editor, run:
 ```sql
@@ -43,7 +43,7 @@ pre-filled from your website. Add your **mailing address**: US commercial email
 (CAN-SPAM) requires one, and the dashboard adds it under your signature in every email. Also choose
 whether emails open in Outlook on the web (the default, since your mailbox is Microsoft 365), Gmail or your default email app.
 
-**5. Daily run.** A Claude scheduled task runs `agent/PLAYBOOK.md` once a day.
+**5. Daily run.** A Claude scheduled task runs `agents/client-finder/PLAYBOOK.md` once a day.
 
 ## Your daily routine (10–15 minutes)
 
@@ -77,6 +77,6 @@ and **Regions** in the Business profile. The next run follows the new profile.
 ## Files
 | File | Purpose |
 |---|---|
-| `supabase/clients-agent.sql` | Tables, security and the agent's two API functions |
+| `agents/client-finder/schema.sql` | Tables, security and the agent's two API functions |
 | `assets/clients.js` | The Clients, Market pulse and Business profile pages in the dashboard |
-| `agent/PLAYBOOK.md` | The agent's instructions: research, scoring and sales method |
+| `agents/client-finder/PLAYBOOK.md` | The agent's instructions: research, scoring and sales method |
