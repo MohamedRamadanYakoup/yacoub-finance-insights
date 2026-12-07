@@ -10,6 +10,7 @@ so you can run it here, copy it into another project, or use it in another app.
 
 **Both agents follow the same rule: they prepare, and you decide.** They write
 drafts and proposals and never send, publish or contact anyone on their own.
+Client Finder emails go out from your Outlook only after you approve each one.
 
 ## What's in each agent folder
 
@@ -132,6 +133,7 @@ For another market:
 | Scheduled tasks | "Client Finder daily run" and "Content agent (Finance Insights)", in your Claude scheduled tasks |
 | Cloud environment | `yacoub-finance-insights` (holds the agent key as a network secret) |
 | Agent key | Supabase function `agent_new_key()`. Run it to replace the key, then update the network secret. |
+| Outlook sending | Supabase Edge Function `send-approved-email`; sends only emails you approve in Clients. Setup: `client-finder/README.md` step 6 |
 
 ## Adding a new agent
 

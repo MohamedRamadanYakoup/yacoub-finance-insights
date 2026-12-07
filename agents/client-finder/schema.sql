@@ -65,6 +65,27 @@ create table if not exists public.market_signals (
   created_at     timestamptz not null default now()
 );
 
+-- 1b. Upgrades (safe to run again) -------------------------------------
+-- Qualification: the agent proves each lead is a client you can serve well
+-- and that it has a real problem today. If the problem is not proven yet,
+-- qualification = 'unconfirmed' and the first email is a short discovery note.
+alter table public.prospects add column if not exists qualification    text default 'confirmed';
+alter table public.prospects add column if not exists problem          text;   -- the problem in one sentence
+alter table public.prospects add column if not exists problem_evidence text;   -- what proves it (with link)
+alter table public.prospects add column if not exists found_via        text;   -- where the lead came from (indeed, google_maps, news, ...)
+alter table public.prospects drop constraint if exists prospects_qualification_check;
+alter table public.prospects add constraint prospects_qualification_check
+  check (qualification in ('confirmed','unconfirmed'));
+
+-- Approval flow: draft → approved (you) → sent (by the send-approved-email
+-- function, from your Outlook mailbox) or failed (error saved, you can retry).
+alter table public.outreach add column if not exists kind        text default 'pitch';  -- pitch | discovery | followup
+alter table public.outreach add column if not exists approved_at timestamptz;
+alter table public.outreach add column if not exists error       text;
+alter table public.outreach drop constraint if exists outreach_status_check;
+alter table public.outreach add constraint outreach_status_check
+  check (status in ('draft','approved','sent','skipped','failed'));
+
 create table if not exists public.agent_profile (
   id   int primary key default 1 check (id = 1),
   data jsonb not null default '{}'::jsonb,
@@ -146,13 +167,13 @@ begin
     -- contacted, no reply yet, ready for the next step
     'needs_followup', coalesce((select jsonb_agg(jsonb_build_object(
         'prospect_id', p.id, 'company', p.company, 'contact_name', p.contact_name,
-        'signal', p.signal, 'last_contact_at', p.last_contact_at,
+        'signal', p.signal, 'qualification', p.qualification, 'problem', p.problem, 'last_contact_at', p.last_contact_at,
         'sent', (select jsonb_agg(jsonb_build_object('channel',o.channel,'step',o.step,'subject',o.subject,'body',o.body) order by o.step)
                  from public.outreach o where o.prospect_id = p.id and o.status = 'sent')))
         from public.prospects p
         where p.status = 'contacted'
           and p.last_contact_at < now() - interval '4 days'
-          and not exists (select 1 from public.outreach o where o.prospect_id = p.id and o.status = 'draft')
+          and not exists (select 1 from public.outreach o where o.prospect_id = p.id and o.status in ('draft','approved','failed'))
           and (select coalesce(max(step),0) from public.outreach o where o.prospect_id = p.id and o.status='sent') < 3), '[]'),
     -- added by you by hand (or left without drafts): research them and write the first touch
     'needs_research', coalesce((select jsonb_agg(jsonb_build_object(
@@ -181,19 +202,21 @@ begin
   for p in select * from jsonb_array_elements(coalesce(payload->'prospects','[]')) loop
     insert into public.prospects (dedupe_key, company, segment, website, city, region, country, size_hint,
       contact_name, contact_role, email, linkedin_url, phone, signal, signal_url, fit_score, fit_reasons,
-      recommended_plan, source)
+      recommended_plan, source, qualification, problem, problem_evidence, found_via)
     values (lower(trim(p->>'dedupe_key')), p->>'company', coalesce(p->>'segment','car_dealership'), p->>'website',
       p->>'city', p->>'region', coalesce(p->>'country','US'), p->>'size_hint', p->>'contact_name', p->>'contact_role',
       p->>'email', p->>'linkedin_url', p->>'phone', p->>'signal', p->>'signal_url',
-      least(100, greatest(0, coalesce((p->>'fit_score')::int, 50))), p->>'fit_reasons', p->>'recommended_plan', 'agent')
+      least(100, greatest(0, coalesce((p->>'fit_score')::int, 50))), p->>'fit_reasons', p->>'recommended_plan', 'agent',
+      case when p->>'qualification' = 'unconfirmed' then 'unconfirmed' else 'confirmed' end,
+      p->>'problem', p->>'problem_evidence', p->>'found_via')
     on conflict (dedupe_key) do nothing
     returning id into pid;
     if pid is null then continue; end if;           -- already known: never overwrite your work
     np := np + 1;
     for o in select * from jsonb_array_elements(coalesce(p->'outreach','[]')) loop
-      insert into public.outreach (prospect_id, channel, step, subject, body, due_at)
+      insert into public.outreach (prospect_id, channel, step, subject, body, due_at, kind)
       values (pid, o->>'channel', coalesce((o->>'step')::int,1), o->>'subject', o->>'body',
-              coalesce((o->>'due_at')::timestamptz, now()))
+              coalesce((o->>'due_at')::timestamptz, now()), coalesce(o->>'kind','pitch'))
       on conflict do nothing;
       get diagnostics c = row_count; nd := nd + c;
     end loop;
@@ -210,12 +233,16 @@ begin
       signal = coalesce(p->>'signal', signal), signal_url = coalesce(p->>'signal_url', signal_url),
       fit_score = least(100, greatest(0, coalesce((p->>'fit_score')::int, fit_score, 50))),
       fit_reasons = coalesce(p->>'fit_reasons', fit_reasons), recommended_plan = coalesce(p->>'recommended_plan', recommended_plan),
+      qualification = case when p->>'qualification' = 'unconfirmed' then 'unconfirmed' else 'confirmed' end,
+      problem = coalesce(p->>'problem', problem), problem_evidence = coalesce(p->>'problem_evidence', problem_evidence),
+      found_via = coalesce(found_via, p->>'found_via'),
       updated_at = now()
     where id = pid and status = 'new' and not exists (select 1 from public.outreach x where x.prospect_id = pid);
     if found then
       for o in select * from jsonb_array_elements(coalesce(p->'outreach','[]')) loop
-        insert into public.outreach (prospect_id, channel, step, subject, body, due_at)
-        values (pid, o->>'channel', coalesce((o->>'step')::int,1), o->>'subject', o->>'body', coalesce((o->>'due_at')::timestamptz, now()))
+        insert into public.outreach (prospect_id, channel, step, subject, body, due_at, kind)
+        values (pid, o->>'channel', coalesce((o->>'step')::int,1), o->>'subject', o->>'body', coalesce((o->>'due_at')::timestamptz, now()),
+                coalesce(o->>'kind','pitch'))
         on conflict do nothing;
         get diagnostics c = row_count; nd := nd + c;
       end loop;
@@ -224,9 +251,9 @@ begin
   end loop;
 
   for o in select * from jsonb_array_elements(coalesce(payload->'followups','[]')) loop
-    insert into public.outreach (prospect_id, channel, step, subject, body, due_at)
+    insert into public.outreach (prospect_id, channel, step, subject, body, due_at, kind)
     select (o->>'prospect_id')::uuid, o->>'channel', (o->>'step')::int, o->>'subject', o->>'body',
-           coalesce((o->>'due_at')::timestamptz, now())
+           coalesce((o->>'due_at')::timestamptz, now()), coalesce(o->>'kind','followup')
     where exists (select 1 from public.prospects where id = (o->>'prospect_id')::uuid and status = 'contacted')
     on conflict do nothing;
     get diagnostics c = row_count; nd := nd + c;
@@ -266,7 +293,8 @@ update public.agent_profile set data = '{
   "regions": "North America first (US car dealerships). Also Europe and the Middle East.",
   "icp": "Independent and small-group US car dealerships (1-10 rooftops), owner or GM-led, using or able to use QuickBooks Online, with signs of finance strain: hiring an office manager, accountant or controller; new rooftop or acquisition; new ownership; floor plan or cash pressure; late or messy books.",
   "avoid": "Large public dealer groups (AutoNation, Lithia, Penske, Group 1, Sonic, Asbury). Anyone marked lost or skipped. Personal emails that are not publicly listed.",
-  "tone": "Plain, warm, direct, peer-to-peer. Short sentences. No hype, no jargon, no fake familiarity. One clear ask.",
+  "tone": "Professional, warm and friendly, peer-to-peer. Short sentences. No hype, no jargon, no fake familiarity. One clear ask.",
+  "quality": "",
   "signature": "Mohamed Yacoub\nBusiness Partner CFO · Finance Insights\nmohamedyacoub.com",
   "daily_target": 5,
   "mail_client": "outlook"

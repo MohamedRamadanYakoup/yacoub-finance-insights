@@ -14,7 +14,7 @@ const PROFILE_FIELDS = [
   ['website','Website'],['booking_link','Booking link (Health Check)'],['linkedin','LinkedIn profile'],
   ['mailing_address','Mailing address (required in US commercial email)'],
   ['offer','What you offer',1],['entry_offer','Entry offer',1],['plans','Plans & prices',1],
-  ['proof','Proof & results (real numbers only)',1],['quote','Client quote (real words only)',1],
+  ['proof','Proof & results (real numbers only)',1],['quality','How you keep the service high quality (used in emails; real practices only)',1],['quote','Client quote (real words only)',1],
   ['background','Your background',1],['regions','Regions',1],
   ['icp','Ideal client (who the agent hunts)',1],['avoid','Never contact',1],
   ['tone','Tone of voice',1],['signature','Email signature',1]
@@ -46,10 +46,10 @@ async function clLoad(force){
 function clEnsure(){ if(!CL.loaded){ clLoad().then(()=>route()); return false } return true }
 function clRefresh(){ CL.loaded = false; return clLoad(true).then(()=>route()) }
 
-const clDrafts = pid => CL.outreach.filter(o=>o.prospect_id===pid && o.status==='draft');
+const clDrafts = pid => CL.outreach.filter(o=>o.prospect_id===pid && ['draft','approved','failed'].includes(o.status));
 const clSent = pid => CL.outreach.filter(o=>o.prospect_id===pid && o.status==='sent');
 const clDue = () => CL.outreach.filter(o=>{
-  if(o.status!=='draft' || new Date(o.due_at) > now()) return false;
+  if(!['draft','failed'].includes(o.status) || new Date(o.due_at) > now()) return false;
   const p = CL.prospects.find(x=>x.id===o.prospect_id);
   return p && ['new','contacted'].includes(p.status);
 });
@@ -105,7 +105,10 @@ function clCard(p){
         ${p.website?`<a href="${esc(p.website)}" target="_blank" rel="noopener" style="color:var(--gold-l)">website</a> · `:''}${p.linkedin_url?`<a href="${esc(p.linkedin_url)}" target="_blank" rel="noopener" style="color:var(--gold-l)">LinkedIn</a> · `:''}${p.email?esc(p.email)+' · ':''}${p.phone?esc(p.phone):''}</div>
       ${p.signal?`<div style="margin-top:10px;font-size:14px"><b style="color:var(--gold-l)">Why now:</b> ${esc(p.signal)} ${p.signal_url?`<a href="${esc(p.signal_url)}" target="_blank" rel="noopener" style="color:#8fe0d0">source ↗</a>`:''}</div>`:''}
       ${p.fit_reasons?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Why they fit:</b> ${esc(p.fit_reasons)}</div>`:''}
+      ${p.problem?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Problem:</b> ${esc(p.problem)}${p.problem_evidence?` <span style="color:#9fbab7">(${esc(p.problem_evidence)})</span>`:''}</div>`:''}
+      ${p.qualification==='unconfirmed'?`<div style="margin-top:6px;font-size:13px;color:var(--gold-l)"><b>Problem not confirmed yet:</b> the first email asks how they run their books today.</div>`:''}
       ${p.recommended_plan?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Pitch:</b> ${esc(p.recommended_plan)}</div>`:''}
+      ${p.found_via?`<div class="hint" style="margin-top:6px">Found via ${esc(p.found_via)}</div>`:''}
     </div>
     <div style="display:flex;flex-direction:column;gap:6px;min-width:150px">
       <select class="ainput" style="padding:6px 10px" onchange="clSetStatus('${p.id}',this.value)">${Object.entries(CL_STATUS).map(([v,l])=>`<option value="${v}" ${p.status===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -119,12 +122,13 @@ function clCard(p){
 }
 function clDraftHTML(p,o){
   const future = new Date(o.due_at) > now();
+  if(o.status==='approved') return `<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px;font-size:13px;color:var(--gold-l)">✓ Approved · sending from Outlook… <button class="abtn sm" onclick="clSendApproved()">↻ Send now</button></div>`;
   const send = o.channel==='email'
-    ? (p.email?`<button class="abtn sm gold" onclick="clSendEmail('${o.id}')">✉ Open email & mark sent</button>`:`<span class="hint" style="margin:0">No public email — use LinkedIn or add one.</span>`)
+    ? (p.email?`<button class="abtn sm gold" onclick="clApprove('${o.id}')">✓ Approve & send from Outlook</button><button class="abtn sm" onclick="clSendEmail('${o.id}')">✉ Open in email app</button>`:`<span class="hint" style="margin:0">No public email — use LinkedIn or add one.</span>`)
     : `<button class="abtn sm li" onclick="clSendLinkedIn('${o.id}')">${LI} Copy & open LinkedIn</button>`;
   return `<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#9fbab7;margin-bottom:8px">
-      <b style="color:#e3eeec">${CL_CH[o.channel]}</b> · step ${o.step} · ${future?`due ${fmtDT(o.due_at)}`:'<span style="color:var(--gold-l)">ready to send</span>'}
+      <b style="color:#e3eeec">${CL_CH[o.channel]}</b>${o.kind==='discovery'?' · discovery question':''} · step ${o.step} · ${o.status==='failed'?`<span style="color:#e8a2b0">not sent: ${esc(o.error||'error')}</span> · `:''}${future?`due ${fmtDT(o.due_at)}`:'<span style="color:var(--gold-l)">ready to send</span>'}
       ${o.channel==='linkedin_connect'?`· ${o.body.length}/300 chars`:''}</div>
     ${o.subject?`<div style="font-weight:700;font-size:14px;margin-bottom:4px">${esc(o.subject)}</div>`:''}
     <div style="white-space:pre-wrap;font-size:14px;line-height:1.55;background:rgba(0,0,0,.18);border-radius:11px;padding:12px 14px">${esc(o.body)}</div>
@@ -166,6 +170,21 @@ function clSendEmail(id){
   const o = clO(id), p = clP(o.prospect_id);
   window.open(clMailUrl(p,o), ['gmail','outlook'].includes(CL.profile.mail_client)?'_blank':'_self');
   clDo(()=>clMarkSent(o), `Marked as sent to ${p.company}. Change status if you didn’t send it.`);
+}
+/* Approve → the send-approved-email function sends it from your Outlook mailbox (supabase/functions). */
+function clApprove(id){
+  const o = clO(id), p = clP(o.prospect_id);
+  if(!confirm(`Send this email to ${p.email} (${p.company}) from your Outlook mailbox now?`)) return;
+  clDo(async()=>{ await clUpd('outreach',id,{status:'approved',approved_at:now().toISOString(),error:null}); o.status='approved' })
+    .then(clSendApproved);
+}
+async function clSendApproved(){
+  try{
+    const {data,error} = await sb.functions.invoke('send-approved-email',{body:{}});
+    if(error){ let m = error.message; try{ m = (await error.context.json()).error || m }catch(e){} throw new Error(m) }
+    toast(data.failed ? `⚠ Sent ${data.sent}, not sent ${data.failed}: ${data.results.find(r=>!r.ok).error}` : `Sent ${data.sent} email${data.sent===1?'':'s'} from Outlook`);
+  }catch(e){ toast('⚠ Not sent: '+(e.message||e)+' The email stays approved; fix it and press Send now.') }
+  clRefresh();
 }
 async function clSendLinkedIn(id){
   const o = clO(id), p = clP(o.prospect_id);
