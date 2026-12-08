@@ -271,3 +271,13 @@ p.small,.small{font-size:13.5px;color:#5d7273;margin-top:12px}
   .bridge{font-size:18px}.next-sec{padding-bottom:56px}
   .next-step{grid-template-columns:1fr;padding:22px}.next-step i{grid-row:auto;grid-column:auto;width:44px;height:44px;font-size:22px;margin-top:8px}
 }
+
+/* credibility chips + client quotes */
+.trustrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.trustrow span{font-size:13.5px;font-weight:700;letter-spacing:.02em;color:var(--teal-800,#0d3f3e);
+  border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:7px 14px;background:rgba(201,168,106,.10)}
+.cs-card{background:var(--teal-850,#09302f);border:1px solid rgba(201,168,106,.28);border-radius:var(--r);
+  padding:26px;display:flex;flex-direction:column;gap:14px}
+.cs-card blockquote{margin:0;font-family:var(--serif,Georgia),serif;font-size:18px;line-height:1.55;color:#f2f7f6}
+.cs-card .cs-meta{font-size:13px;color:#b9d3d0;letter-spacing:.03em;text-transform:uppercase;font-weight:700}
+.cs-card .cs-metric{font-weight:900;font-size:22px;color:#e8c98a}

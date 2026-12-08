@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The first 90 days — Finance Insights</title>
+<meta name="description" content="What happens in the first 90 days of working together: fix the books, see the numbers clearly, then plan and automate. A written plan you can judge me against.">
+<link rel="canonical" href="https://mohamedyacoub.com/plan/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/common.css">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.plan-hero{background:linear-gradient(135deg,var(--teal-700),var(--teal-900));color:#fff;padding:64px 0 56px}
+.plan-hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;max-width:18ch}
+.plan-hero p{max-width:62ch;color:#d6e8e5;font-size:17.5px;margin-top:16px}
+.pgate{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;max-width:560px}
+.pgate input{flex:1 1 240px;padding:13px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font:inherit}
+.pgate input::placeholder{color:rgba(255,255,255,.65)}
+.pgate .cta{white-space:nowrap}
+.pgate-msg{font-size:14px;margin-top:10px;color:#bfe3dd}
+.phase-row{display:grid;grid-template-columns:120px 1fr;gap:26px;padding:30px 0;border-top:1px solid rgba(10,46,47,.12)}
+.phase-row b{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d)}
+.phase-row h3{font-size:22px;margin-bottom:8px}
+.phase-row li{margin:7px 0;color:#33514f}
+@media(max-width:700px){.phase-row{grid-template-columns:1fr;gap:8px}}
+</style>
+</head>
+<body>
+<header class="hd"><div class="wrap">
+  <a class="brand" href="/" aria-label="Finance Insights by Mohamed Yacoub, home"><img class="mark" src="/assets/mark.svg" alt="" width="40" height="40"><div class="wordmark"><span class="chev">▲</span><b>FINANCE</b><b>INSIGHTS</b><small>by Mohamed Yacoub</small></div></a>
+  <nav><a href="/services/">Services &amp; pricing</a><a href="/how-it-works/">How it works</a><a href="/insights/">Newsletter</a></nav>
+</div></header>
+
+<section class="plan-hero"><div class="wrap">
+  <span class="eyebrow" style="color:#e8c98a">The first 90 days</span>
+  <h1>Value from month one, a clear plan by day 90</h1>
+  <p>This is the plan I work to with every new client. Written down so you can hold me to it — and so you can see, before you commit, exactly what the first three months look like.</p>
+  <form class="pgate" onsubmit="return planJoin(event)">
+    <input type="email" name="email" required placeholder="you@company.com" aria-label="Your email">
+    <button class="cta" type="submit">Email me this plan</button>
+  </form>
+  <p class="pgate-msg" id="pgate-msg">One email with this plan. No list, no sequence.</p>
+</div></section>
+
+<main class="wrap" style="padding:56px 22px 80px;max-width:900px">
+  <div class="phase-row"><b>Days 1–30</b><div>
+    <h3>Get it right</h3>
+    <ul>
+      <li>Review and clean the existing books, the chart of accounts and the opening balances</li>
+      <li>Reconcile every bank, card and loan account to the statement</li>
+      <li>Set up bank rules, receipt capture and a monthly close calendar</li>
+      <li>Deliver one set of statements you can actually trust</li>
+    </ul>
+    <p style="margin-top:12px;color:#5b7a78"><b>You get:</b> accurate financial statements — often for the first time.</p>
+  </div></div>
+
+  <div class="phase-row"><b>Days 31–60</b><div>
+    <h3>See clearly</h3>
+    <ul>
+      <li>First monthly insights report and KPI dashboard</li>
+      <li>Receivables review: who owes what, and a collections plan</li>
+      <li>Spending review: duplicate, unused and rising costs flagged</li>
+      <li>The first senior review of the close, with the checklist signed</li>
+    </ul>
+    <p style="margin-top:12px;color:#5b7a78"><b>You get:</b> a clear picture of how you earn, spend and collect — plus a list of quick wins.</p>
+  </div></div>
+
+  <div class="phase-row"><b>Days 61–90</b><div>
+    <h3>Plan and automate</h3>
+    <ul>
+      <li>Budget and a 13-week cash forecast</li>
+      <li>Margin analysis by product, service, customer or location</li>
+      <li>The first automations, chosen for the work that eats the most time</li>
+      <li>A written 12-month plan with the three numbers that matter</li>
+    </ul>
+    <p style="margin-top:12px;color:#5b7a78"><b>You get:</b> a forecast you trust and a plan you can defend to a lender or an investor.</p>
+  </div></div>
+
+  <div class="panel" style="margin-top:40px;padding:26px;border:1px solid rgba(10,46,47,.12);border-radius:16px">
+    <h3>After day 90</h3>
+    <p style="margin-top:8px;color:#3b5a58">A steady rhythm: the monthly close by a fixed date, a written review of every close, a short insights report, and a monthly conversation about decisions — not about data entry.</p>
+    <p style="margin-top:18px"><a class="cta" href="https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/" target="_blank" rel="noopener">Book your free Health Check <span aria-hidden="true">→</span></a></p>
+  </div>
+</main>
+
+<footer class="ft"><div class="wrap"><div class="legal">© 2026 Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a></div></div></footer>
+
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+async function planJoin(e){
+  e.preventDefault();
+  const f = e.target, msg = document.getElementById('pgate-msg'), btn = f.querySelector('button');
+  const email = f.elements['email'].value.trim();
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);
+    const { data, error } = await sb.rpc('subscribe', { p_email: email, p_source: 'plan' });
+    if (error) throw error;
+    if (!data || !data.ok) throw new Error((data && data.error) || 'Check that address.');
+    msg.textContent = 'Check your inbox — confirm and the plan lands with it.';
+    f.reset();
+  }catch(err){
+    msg.textContent = err.message || 'Could not send just now. Try again in a moment.';
+  }finally{ btn.disabled = false; btn.textContent = 'Email me this plan'; }
+  return false;
+}
+</script>
+</body>
+</html>

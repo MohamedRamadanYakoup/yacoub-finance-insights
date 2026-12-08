@@ -32,6 +32,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/common.css">
 <link rel="stylesheet" href="/assets/site.css">
+<style>
+.cform{max-width:620px;margin-top:26px;text-align:left}
+.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.cform input,.cform textarea{width:100%;padding:13px 15px;border-radius:12px;border:1px solid rgba(0,0,0,.18);font:inherit;background:#fff;color:inherit}
+.cform textarea{resize:vertical;min-height:110px}
+.cf-actions{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.cf-note{font-size:14px;opacity:.7}
+.cf-msg{margin-top:12px;font-size:15px;font-weight:600}
+@media(max-width:640px){.cf-row{grid-template-columns:1fr}}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mohamed Yacoub","url":"https://mohamedyacoub.com/contact/","email":"yacoub@mohamedyacoub.com","sameAs":["https://www.linkedin.com/in/mohamedryacoub/"],"jobTitle":"Business Partner CFO","alumniOf":"Helwan University"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://mohamedyacoub.com/"},{"@type":"ListItem","position":2,"name":"About & contact","item":"https://mohamedyacoub.com/contact/"}]}</script>
 </head>
@@ -82,6 +92,15 @@
   <h2>Let’s talk about your numbers</h2>
   <p>Start with a free Financial Health Check: a 30-minute call and a short written summary of what is working, where the gaps are and what to fix first, whether or not you work with me.</p>
   <a class="cta " href="https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/" target="_blank" rel="noopener">Book your free Health Check <span aria-hidden="true">→</span></a>
+  <form class="cform" id="cform" onsubmit="return sendEnquiry(event)">
+    <div class="cf-row">
+      <input name="name" autocomplete="name" placeholder="Your name">
+      <input name="email" type="email" required autocomplete="email" placeholder="you@company.com">
+    </div>
+    <textarea name="message" rows="4" required minlength="10" placeholder="What are you trying to fix? A sentence or two is enough."></textarea>
+    <div class="cf-actions"><button class="cta" type="submit">Send message</button><span class="cf-note">or use the booking link above</span></div>
+    <p class="cf-msg" id="cf-msg" role="status" aria-live="polite"></p>
+  </form>
 </div></section>
 <footer class="ft"><div class="wrap">
   <div class="cols">
@@ -93,5 +112,26 @@
   <div class="legal"><span>© 2026 Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-cookie-settings>Cookie settings</a></span><span>We don’t provide tax, VAT or Zakat advice, tax filings or audit services.</span></div>
 </div></footer>
 <div class="mbar"><a class="cta " href="https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/" target="_blank" rel="noopener">Book your free Health Check <span aria-hidden="true">→</span></a></div>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+async function sendEnquiry(e){
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button'), msg = document.getElementById('cf-msg');
+  const name = f.elements['name'].value.trim(), email = f.elements['email'].value.trim(), text = f.elements['message'].value.trim();
+  btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = '';
+  try {
+    const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);
+    const { data, error } = await sb.rpc('submit_enquiry', { p_name: name, p_email: email, p_message: text });
+    if (error) throw error;
+    if (!data || !data.ok) throw new Error((data && data.error) || 'Could not send that.');
+    f.innerHTML = '<p class="cf-msg">Thank you — your message is with me. I reply within one business day.</p>';
+  } catch (err) {
+    msg.textContent = err.message || 'Could not send just now. Email yacoub@mohamedyacoub.com instead.';
+    btn.disabled = false; btn.textContent = 'Send message';
+  }
+  return false;
+}
+</script>
 </body>
 </html>

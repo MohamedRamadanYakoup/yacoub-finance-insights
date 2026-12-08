@@ -183,6 +183,21 @@ textarea.content.drag{border-color:var(--gold);background:rgba(201,168,106,.08)}
 @media(max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}.panels{grid-template-columns:1fr}.plan-row{grid-template-columns:52px minmax(0,1fr) auto}.plan-row .wbar,.plan-row .when{display:none}}
 @media(max-width:1000px){.split{grid-template-columns:1fr}.pv-wrap{position:static}.preview,textarea.content{height:60vh}.meta-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto}.snav{flex-direction:row;flex-wrap:wrap}.snav .sep{display:none}.sidebar .bottom{display:none}.main{padding:18px}.ed-top{margin:-18px -18px 16px;padding:12px 18px}.kpis{grid-template-columns:repeat(2,1fr)}.day{min-height:74px}}
+/* bulk selection + one-handed mobile approval */
+.ck{width:18px;height:18px;accent-color:#C9A86A;cursor:pointer;flex:0 0 auto}
+.selbar{position:sticky;top:8px;z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  background:rgba(10,46,47,.94);border:1px solid rgba(201,168,106,.45);border-radius:14px;
+  padding:10px 14px;margin-bottom:14px;backdrop-filter:blur(6px)}
+.selbar b{font-size:14px;color:#e3eeec;margin-right:4px}
+@media(max-width:640px){
+  .abtn{padding:12px 18px;font-size:15px}
+  .selbar{position:fixed;left:10px;right:10px;bottom:10px;top:auto;margin:0;
+    box-shadow:0 10px 34px rgba(0,0,0,.5)}
+  .selbar .abtn{flex:1 1 46%;justify-content:center}
+  #clList .panel{padding:16px}
+  #clList .panel div[style*="white-space:pre-wrap"]{font-size:15px;line-height:1.6}
+  #clList .panel > div > div{min-width:0}
+}
 </style>
 </head>
 <body>
