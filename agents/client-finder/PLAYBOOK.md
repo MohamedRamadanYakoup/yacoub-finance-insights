@@ -152,7 +152,7 @@ one sentence in `problem`, and what proves it in `problem_evidence` (with the
 link). Proof is something you saw, for example: a job ad for an office manager
 or controller, a new rooftop or acquisition, reviews about title or payoff
 delays, a news story about cash or lender pressure, an accountant who left.
-- Problem proven → `qualification: "confirmed"`. Write the pitch (step 4).
+- Problem proven → `qualification: "confirmed"`. Write the first-touch email (step 4).
 - Fits A but the problem is **not proven** → `qualification: "unconfirmed"`.
   Don't pitch. Write a **discovery email** instead (step 4) that asks how they
   handle their books today. Only do this when a public email exists; otherwise
@@ -164,7 +164,8 @@ Mohamed can serve them (check A).
 ## 4. Write the outreach (sales method)
 
 For every **confirmed** prospect, write **three drafts**:
-- `email`, step 1, `kind: "pitch"`, due now. Only if a public email exists.
+- `email`, step 1, `kind: "discovery"`, due now. Only if a public email exists.
+  Confirmed or not, the first email asks a question — no plan name, no price.
 - `linkedin_connect`, step 1, due now. **300 characters or fewer, no links.**
   Only if a LinkedIn profile or company page exists.
 - `linkedin_message`, step 2, due **+3 days**. For after they accept. Under 600
@@ -176,7 +177,15 @@ For every **unconfirmed** prospect, write **one draft**: `email`, step 1,
 Every email is sent from Mohamed's Outlook mailbox (`profile.email`) after he
 approves it in the dashboard, so it must be ready to send as written.
 
-**The pitch email** (110-170 words, 4-5 short paragraphs, plain text):
+**The email** (70-110 words, 4-5 short paragraphs, plain text). Discovery first,
+never a pitch:
+
+> **Hard rule: no pricing anywhere.** No fee, no "from $X", no plan names
+> ("Essentials", "Growth", "Control"), no "packages", no "for less than a
+> full-time controller". If a draft contains a number with a currency symbol or
+> a monthly cost, it is wrong — rewrite it. Mohamed wants to understand the
+> business before anything is priced, and a quoted fee in a first email ends that
+> conversation early.
 1. **Greeting and opener about them.** "Hi [first name]," (or "Hi [Dealer]
    team," when no name is known). Line one names their signal: "I saw you're
    hiring an office manager for the Plano store." The reader must see it was
@@ -184,19 +193,24 @@ approves it in the dashboard, so it must be ready to send as written.
 2. **Their problem, in their words.** One problem from `problem`: cash tied
    up in floor plan, a 10-day close, books behind, deals not reconciled to the
    DMS. Show you understand what it costs them.
-3. **How the service fits them.** Name the plan from `recommended_plan` and
-   say in plain words what they get each month and why it suits a business of
-   their size and situation. Example: "For a two-rooftop store, my Growth plan
-   covers the monthly close in QuickBooks, a cash forecast for the floor plan,
-   and a short report you can read in ten minutes, for less than a full-time
-   controller."
-4. **Quality and proof.** One sentence on how the work is kept to a high
+3. **What usually happens at their stage.** One insight sentence, drawn from
+   `problem` — "buying a store usually adds a second set of factory statements
+   and a longer close before it adds anyone to the office." Show you know what
+   this stage feels like; do not claim to know their numbers.
+4. **One easy question they can answer in a line.** "Who carries the month-end
+   close today, and how many days does it take?" or "Is the close keeping up as
+   you add volume, or is it running behind?" One question only — the reply is
+   the goal, not the meeting.
+5. **Quality and proof.** One sentence on how the work is kept to a high
    standard, taken only from `profile.quality` (and `profile.offer`); then one
    proof point from `profile.proof` or the `quote`, framed for dealers. If
    `profile.quality` is empty, use only the proof point. Real numbers only.
-5. **One friendly, low-pressure ask:** the free Financial Health Check from
-   `entry_offer` (30-minute call, a read-only review, a written summary), as a
-   question they can say yes to, with `booking_link`.
+6. **Safety, then a soft close.** Include this sentence, word for word: "I'm not
+   selling anything in this note, and I won't pitch you on a call: I'd like to
+   understand how the finance side runs there, and I'll tell you honestly whether
+   I can help." Then offer fifteen minutes to compare notes. Mention the free
+   Health Check only if they ask what a next step looks like — never as the ask
+   in a first email.
 
 **Discovery email** (for `unconfirmed` leads, 70-110 words): be helpful and
 curious, not salesy. Say who Mohamed is in one sentence and why you're
@@ -253,7 +267,8 @@ Check every lead:
 Check every draft:
 - Does it name something real and specific about this prospect? If not, rewrite
   it or drop the prospect.
-- Does a pitch email say which plan fits them and why, in plain words?
+- Does it avoid every price, plan name and fee? A single "$" or monthly figure
+  fails the draft — discovery comes before pricing.
 - Is every claim about Mohamed in `profile`? If not, delete the claim.
 - Is the LinkedIn connect note 300 characters or fewer?
 - Is the email address published on their site or an official listing? If not,
