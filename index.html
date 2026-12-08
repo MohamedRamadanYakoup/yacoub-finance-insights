@@ -87,6 +87,25 @@
   <div class="card pains"><ul class="ticks bad cols"><li>Profit looks healthy, yet cash keeps running short</li><li>Unpaid invoices sit uncollected for months</li><li>Rising and duplicate costs go unnoticed</li><li>Year-end, tax advisor and bank requests turn into a scramble</li></ul></div>
   <p class="bridge">The fix isn’t another app. It’s one person who owns your numbers from the first entry to the final decision.</p>
 </div></section>
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">The proof</span>
+  <h2>What changing the books actually changed</h2>
+  <p class="intro">Not a promise — the numbers from the dealership books I run.</p>
+  <div class="grid g3">
+    <div class="stat"><b>10 → 3</b><span>days to close the month, with a P&amp;L review every month</span></div>
+    <div class="stat"><b>~40K</b><span>entries recorded and reconciled</span></div>
+    <div class="stat"><b>~$10M</b><span>recovered for clients</span></div>
+  </div>
+  <p class="intro" style="margin-top:22px"><a href="/how-it-works/#client-story" style="color:var(--gold-d);font-weight:700">Read the full client story →</a></p>
+  <div class="trustrow">
+    <span>MBA-qualified</span><span>QuickBooks Online</span><span>Senior review of every close</span><span>Fixed monthly fee</span>
+  </div>
+</div></section>
+<section class="sec" id="csSec" hidden><div class="wrap">
+  <span class="eyebrow">In their words</span>
+  <h2>What clients say</h2>
+  <div class="grid g3" id="csList"></div>
+</div></section>
 
 <section class="sec alt"><div class="wrap">
   <span class="eyebrow">The solution</span>
@@ -157,5 +176,29 @@
   <div class="legal"><span>© 2026 Mohamed Yacoub · Finance Insights · <a href="/privacy/">Privacy</a> · <a href="/privacy/#cookies" data-cookie-settings>Cookie settings</a></span><span>We don’t provide tax, VAT or Zakat advice, tax filings or audit services.</span></div>
 </div></footer>
 <div class="mbar"><a class="cta " href="https://bookings.cloud.microsoft/book/BookMe@mohamedyacoub.com/" target="_blank" rel="noopener">Book your free Health Check <span aria-hidden="true">→</span></a></div>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Client quotes render only when published rows exist in public.case_studies.
+   Nothing is invented: an empty table leaves the section hidden. */
+(async function(){
+  if(!window.FI_CONFIG || !FI_CONFIG.supabaseUrl) return;
+  try{
+    const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);
+    const {data,error} = await sb.from('case_studies')
+      .select('client_label,sector,headline_metric,story,quote,quote_author,sort')
+      .order('sort',{ascending:true});
+    if(error || !data || !data.length) return;
+    const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    document.getElementById('csList').innerHTML = data.map(c => `
+      <article class="cs-card">
+        ${c.quote ? `<blockquote>“${esc(c.quote)}”</blockquote>` : `<p style="margin:0;font-size:16px;line-height:1.6">${esc(c.story||'')}</p>`}
+        ${c.headline_metric ? `<div class="cs-metric">${esc(c.headline_metric)}</div>` : ''}
+        <div class="cs-meta">${esc(c.client_label)}${c.quote_author ? ' · '+esc(c.quote_author) : ''}</div>
+      </article>`).join('');
+    document.getElementById('csSec').hidden = false;
+  }catch(e){ /* stay hidden */ }
+})();
+</script>
 </body>
 </html>

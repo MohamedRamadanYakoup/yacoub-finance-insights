@@ -61,7 +61,7 @@ for (const p of posts) {
 }
 
 // client pages first (most important for Google), then the newsletter and every live issue
-const PAGES = ['/', '/services/', '/how-it-works/', '/contact/', '/privacy/', '/insights/'];
+const PAGES = ['/', '/services/', '/how-it-works/', '/contact/', '/privacy/', '/plan/', '/insights/'];
 const urls = [...PAGES.map(u => `${SITE}${u}`), ...posts.map(p => `${SITE}/post/${encodeURIComponent(p.slug)}`)];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);

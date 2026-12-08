@@ -191,6 +191,11 @@ footer nav a{color:#cfe0de;text-decoration:none;font-weight:600}
 @media(max-width:1180px){.art-wrap{grid-template-columns:minmax(0,780px)}.toc{display:none}}
 @media(max-width:920px){.hero .in,.home{grid-template-columns:1fr}.links{display:none}.menu-btn{display:grid}.nav .in{gap:10px}.nav .tools{margin-left:auto}.search{margin-left:0;width:100%}.search input{width:100%}.related .grid{grid-template-columns:1fr}.subscribe{grid-template-columns:1fr;text-align:center}.subscribe .mark{margin:auto}}
 @media(max-width:600px){.featured .cover .ttl{display:none}.featured .cover{height:180px}.hero .in{padding:40px 18px 48px}.home{padding:30px 16px 50px}.art-wrap{padding:20px 16px 60px}.article .cover{height:210px;border-radius:16px}.article .cover .ttl{font-size:19px}.prose{font-size:17.5px}.featured .cover{height:200px}.navpair{grid-template-columns:1fr}.fab{right:14px;bottom:14px}.stats{gap:22px}}
+.subform{display:flex;gap:8px;align-items:center}
+.subform input{flex:1 1 auto;min-width:180px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:#fff;font:inherit}
+.subform input::placeholder{color:rgba(255,255,255,.62)}
+.subform .btn{white-space:nowrap}
+@media(max-width:920px){.subform{flex-direction:column;align-items:stretch;width:100%}}
 </style>
 </head>
 <body>
@@ -227,6 +232,46 @@ function renderShell(){
 }
 function toggleTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('fi_theme',t);$('#themeBtn').textContent=t==='dark'?'☀':'☾'}
 function setMeta(title,desc){document.title=title;const m=document.querySelector('meta[name=description]');if(m&&desc)m.setAttribute('content',desc)}
+
+/* Subscribe to the newsletter by email (double opt-in; confirmation link is mailed). */
+async function subJoin(e){
+  e.preventDefault();
+  const form = e.target, input = form.querySelector('input[name=email]');
+  const btn = form.querySelector('button'), label = btn.textContent;
+  const email = (input.value||'').trim();
+  btn.textContent = '…';
+  try{
+    const {data,error} = await sb.rpc('subscribe',{p_email:email,p_source:'insights'});
+    if(error) throw error;
+    if(!data || !data.ok){ btn.textContent = label; input.setCustomValidity(data?.error||'Check that address'); input.reportValidity(); return false }
+    form.innerHTML = '<span style="font-size:14px">Check your inbox — one click and you are in.</span>';
+  }catch(err){
+    btn.textContent = label;
+    toast('Could not subscribe just now. Try again in a moment.');
+  }
+  return false;
+}
+
+/* Article structured data, so issues are eligible for rich results. */
+function setArticleSchema(p, s){
+  if(!p) return;
+  let el = document.getElementById('ld-article');
+  if(!el){ el = document.createElement('script'); el.type='application/ld+json'; el.id='ld-article'; document.head.appendChild(el) }
+  el.textContent = JSON.stringify({
+    '@context':'https://schema.org','@type':'Article',
+    headline: p.title, description: p.excerpt || undefined,
+    datePublished: p.publishAt ? new Date(p.publishAt).toISOString() : undefined,
+    dateModified: p.updatedAt ? new Date(p.updatedAt).toISOString() : undefined,
+    author: { '@type':'Person', name: s.author || 'Mohamed Yacoub',
+              url: 'https://mohamedyacoub.com/' },
+    publisher: { '@type':'Organization', name: s.blogName || 'Finance Insights',
+                 logo: { '@type':'ImageObject', url: location.origin + '/assets/mark.svg' } },
+    image: p.cover ? [p.cover] : [location.origin + '/assets/og-default.png'],
+    mainEntityOfPage: { '@type':'WebPage', '@id': location.origin + postUrl(p) },
+    keywords: p.category || undefined,
+    wordCount: words(p.content || '')
+  });
+}
 
 /* ---------- router (clean links: /  and  /post/slug) ---------- */
 function nav(href,opts={}){ if(/^\/insights\/?(index\.html)?$/.test(location.pathname)) homeScroll=scrollY;
@@ -306,7 +351,7 @@ function renderPost(slug){
   const s=S.settings, L=live(), i=L.findIndex(x=>x.id===p.id), newer=i>=0?L[i-1]:null, older=i>=0?L[i+1]:null;
   const {html,toc}=md(p.content);
   const rel=[...L.filter(x=>x.id!==p.id&&x.category===p.category),...L.filter(x=>x.id!==p.id&&x.category!==p.category)].slice(0,3);
-  setMeta(`${p.title} — ${s.blogName}`, p.excerpt);
+  setMeta(`${p.title} — ${s.blogName}`, p.excerpt); setArticleSchema(p, s);
   $('#view').innerHTML=`${preview?`<div class="banner">Preview — this issue is ${p.status==='scheduled'?'scheduled for '+fmtDT(p.publishAt):'not published yet'}. Only you can see it.</div>`:''}
   <div class="art-wrap"><article class="article" id="article">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/insights/" data-link>Finance Insights</a><span>›</span><span>${esc(p.category)}</span>${p.issue?`<span>›</span><span>Issue ${p.issue}</span>`:''}</nav>
@@ -319,8 +364,8 @@ function renderPost(slug){
     <div class="share"><b>Share this issue</b>
       <a class="sbtn li" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(location.origin+postUrl(p))}">${LI_ICON} LinkedIn</a>
       <button class="sbtn" onclick="navigator.clipboard.writeText('${location.origin}${postUrl(p)}');toast('Link copied')">🔗 Copy link</button></div>
-    <section class="subscribe">${markSVG()}<div><h4>Enjoyed this issue?</h4><p>${s.showCadence?`Get the next Finance Insights issue every ${DAYS[s.weeklyDay]}`:'Get the next Finance Insights issue'} — subscribe to the newsletter on LinkedIn.</p></div>
-      <a class="btn gold" href="${esc(s.linkedin)}" target="_blank" rel="noopener">${LI_ICON} Subscribe</a></section>
+    <section class="subscribe">${markSVG()}<div><h4>Enjoyed this issue?</h4><p>${s.showCadence?`Get the next Finance Insights issue every ${DAYS[s.weeklyDay]}`:'Get the next Finance Insights issue'} — by email, one issue a week, no noise.</p></div>
+      <form class="subform" onsubmit="return subJoin(event)"><input type="email" name="email" placeholder="you@company.com" required aria-label="Your email"><button class="btn gold" type="submit">Subscribe</button></form></section>
     ${rel.length?`<section class="related"><h3>Keep reading</h3><div class="grid">${rel.map(cardHTML).join('')}</div></section>`:''}
     <nav class="navpair" aria-label="More issues">${older?`<a href="${postUrl(older)}" data-link><small>← Previous issue</small><p>${esc(older.title)}</p></a>`:'<span></span>'}
       ${newer?`<a href="${postUrl(newer)}" data-link style="text-align:right"><small>Next issue →</small><p>${esc(newer.title)}</p></a>`:''}</nav>

@@ -4,10 +4,50 @@
    (agents/client-finder/PLAYBOOK.md). You review, edit and send with one click.
    Tables: agents/client-finder/schema.sql
    ===================================================================== */
-const CL = {loaded:false, loading:null, error:'', prospects:[], outreach:[], signals:[], runs:[], profile:{}};
+const CL = {loaded:false, loading:null, error:'', prospects:[], outreach:[], signals:[], runs:[], replies:[], profile:{}};
 const CL_STATUS = {new:'To review',contacted:'Contacted',replied:'Replied',call_booked:'Call booked',won:'Won',lost:'Lost',skipped:'Skipped'};
 const CL_CH = {email:'✉ Email',linkedin_connect:'in Connect note',linkedin_message:'in Message'};
-let clFilter = 'new', clQuery = '';
+let clFilter = 'new', clQuery = '', clSel = new Set();
+function clSelToggle(id, on){ on ? clSel.add(id) : clSel.delete(id); clSelBar(); }
+function clSelClear(){ clSel.clear(); route() }
+const clSelRows = () => [...clSel].map(clO).filter(Boolean);
+function clSelBar(){
+  const el = document.getElementById('clSelBar'); if(!el) return;
+  const rows = clSelRows(), mail = rows.filter(o=>o.channel==='email'), li = rows.filter(o=>o.channel!=='email');
+  el.innerHTML = !rows.length ? '' :
+    `<div class="selbar"><b>${rows.length} selected</b>
+      ${mail.length?`<button class="abtn sm gold" onclick="clApproveSelected()">✓ Approve &amp; send ${mail.length} email${mail.length===1?'':'s'}</button>`:''}
+      ${li.length?`<button class="abtn sm" onclick="clSentSelected()">Mark ${li.length} LinkedIn as sent</button>`:''}
+      <button class="abtn sm danger" onclick="clSkipSelected()">Skip ${rows.length}</button>
+      <button class="abtn sm" onclick="clSelClear()">Clear</button></div>`;
+}
+async function clApproveSelected(){
+  const mail = clSelRows().filter(o=>o.channel==='email' && ['draft','failed'].includes(o.status));
+  if(!mail.length) return toast('No email drafts selected');
+  if(!confirm(`Send ${mail.length} email${mail.length===1?'':'s'} from your Outlook mailbox now?`)) return;
+  const t = now().toISOString();
+  await clDo(async()=>{
+    for(const o of mail){ await clUpd('outreach',o.id,{status:'approved',approved_at:t,error:null}); o.status='approved' }
+  }, `Approved ${mail.length}`);
+  clSel.clear(); clSendApproved();
+}
+function clSentSelected(){
+  const rows = clSelRows().filter(o=>o.channel!=='email' && ['draft','failed'].includes(o.status));
+  const t = now().toISOString();
+  clDo(async()=>{
+    for(const o of rows){ await clUpd('outreach',o.id,{status:'sent',sent_at:t});
+      const p = clP(o.prospect_id);
+      if(p && ['new','skipped'].includes(p.status)){
+        await clUpd('prospects',p.id,{status:'contacted',last_contact_at:t,updated_at:t}); p.status='contacted' }
+      o.status='sent'; o.sent_at=t }
+    clSel.clear();
+  }, `${rows.length} marked as sent`);
+}
+function clSkipSelected(){
+  const rows = clSelRows();
+  clDo(async()=>{ for(const o of rows){ await clUpd('outreach',o.id,{status:'skipped'}); o.status='skipped' } clSel.clear() },
+    `${rows.length} skipped`);
+}
 
 const PROFILE_FIELDS = [
   ['name','Your name'],['brand','Brand'],['title','Title'],['email','Email you send from'],
@@ -27,16 +67,18 @@ async function clLoad(force){
   CL.loading = (async()=>{
     try{
       const q = t => sb.from(t);
-      const [p,o,s,r,pr] = await Promise.all([
+      const [p,o,s,r,pr,re] = await Promise.all([
         q('prospects').select('*').order('fit_score',{ascending:false}).limit(1000),
         q('outreach').select('*').order('step').limit(3000),
         q('market_signals').select('*').order('created_at',{ascending:false}).limit(200),
         q('agent_runs').select('*').order('at',{ascending:false}).limit(10),
-        q('agent_profile').select('data').eq('id',1).maybeSingle()
+        q('agent_profile').select('data').eq('id',1).maybeSingle(),
+        q('reply_events').select('*').order('received_at',{ascending:false}).limit(500)
       ]);
-      const err = [p,o,s,r,pr].find(x=>x.error);
+      const err = [p,o,s,r,pr,re].find(x=>x.error);
       if(err) throw err.error;
-      Object.assign(CL,{prospects:p.data,outreach:o.data,signals:s.data,runs:r.data,profile:pr.data?.data||{},error:''});
+      Object.assign(CL,{prospects:p.data,outreach:o.data,signals:s.data,runs:r.data,
+        profile:pr.data?.data||{},replies:re.data||[],error:''});
     }catch(e){ CL.error = /relation|does not exist|schema cache/i.test(e.message||'') ? 'setup' : (e.message||'Could not load') }
     CL.loaded = true; CL.loading = null;
   })();
@@ -48,6 +90,17 @@ function clRefresh(){ CL.loaded = false; return clLoad(true).then(()=>route()) }
 
 const clDrafts = pid => CL.outreach.filter(o=>o.prospect_id===pid && ['draft','approved','failed'].includes(o.status));
 const clSent = pid => CL.outreach.filter(o=>o.prospect_id===pid && o.status==='sent');
+/* latest inbound reply for a prospect (reply_events is written by the reply watcher) */
+const clReplyOf = pid => CL.replies.find(r=>r.prospect_id===pid);
+function clReplyHTML(p){
+  const r = clReplyOf(p.id); if(!r) return '';
+  const when = r.received_at ? fmtDT(r.received_at) : '';
+  return `<div style="margin-top:10px;border-left:3px solid #8fe0d0;background:rgba(143,224,208,.10);border-radius:0 10px 10px 0;padding:9px 12px">
+    <div style="font-size:12px;color:#8fe0d0;font-weight:800;letter-spacing:.04em">REPLIED${when?' · '+when:''}</div>
+    ${r.subject?`<div style="font-size:13px;font-weight:600;margin-top:3px">${esc(r.subject)}</div>`:''}
+    <div style="font-size:13px;color:#cfe0de;margin-top:3px">${esc((r.snippet||'').slice(0,300))}</div>
+    <a href="https://outlook.office.com/mail/0/inbox?q=${encodeURIComponent(r.from_email||'')}" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold-l)">open in Outlook ↗</a></div>`;
+}
 const clDue = () => CL.outreach.filter(o=>{
   if(!['draft','failed'].includes(o.status) || new Date(o.due_at) > now()) return false;
   const p = CL.prospects.find(x=>x.id===o.prospect_id);
@@ -83,6 +136,7 @@ function viewClients(){
   <div class="kpis">${k('Send today',c.due,'#C9A86A','drafts due now')}${k('To review',c.new,'#9dc9ca','new from the agent')}${k('Contacted',c.contacted,'#2d9b9d','waiting for reply')}${k('Replies',(c.replied||0)+(c.call_booked||0),'#8fe0d0',`${c.call_booked||0} calls booked`)}${k('Won',c.won,'#1b7d69','new clients')}</div>
   <div class="ftabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">${tabs.map(([v,l])=>`<button class="abtn sm ${clFilter===v?'gold':''}" onclick="clFilter='${v}';route()">${l}${v==='due'||c[v]?` <span style="opacity:.7">${v==='due'?c.due||0:c[v]}</span>`:''}</button>`).join('')}
     <input class="ainput" style="max-width:240px;margin-left:auto;padding:6px 11px" placeholder="Search company, city…" value="${esc(clQuery)}" oninput="clQuery=this.value;clRenderList()"></div>
+  <div id="clSelBar"></div>
   <div id="clList">${clListHTML()}</div>`;
 }
 function clRenderList(){ const el = $('#clList'); if(el) el.innerHTML = clListHTML() }
@@ -103,6 +157,7 @@ function clCard(p){
       <div style="font-size:17px;font-weight:800">${esc(p.company)} <small style="font-weight:500;color:#8eaaa7">${esc([p.city,p.region,p.country].filter(Boolean).join(', '))}${p.size_hint?' · '+esc(p.size_hint):''}</small></div>
       <div style="font-size:13px;color:#9fbab7;margin-top:3px">${p.contact_name?`<b style="color:#e3eeec">${esc(p.contact_name)}</b>${p.contact_role?' · '+esc(p.contact_role):''} · `:''}
         ${p.website?`<a href="${esc(p.website)}" target="_blank" rel="noopener" style="color:var(--gold-l)">website</a> · `:''}${p.linkedin_url?`<a href="${esc(p.linkedin_url)}" target="_blank" rel="noopener" style="color:var(--gold-l)">LinkedIn</a> · `:''}${p.email?esc(p.email)+' · ':''}${p.phone?esc(p.phone):''}</div>
+      ${clReplyHTML(p)}
       ${p.signal?`<div style="margin-top:10px;font-size:14px"><b style="color:var(--gold-l)">Why now:</b> ${esc(p.signal)} ${p.signal_url?`<a href="${esc(p.signal_url)}" target="_blank" rel="noopener" style="color:#8fe0d0">source ↗</a>`:''}</div>`:''}
       ${p.fit_reasons?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Why they fit:</b> ${esc(p.fit_reasons)}</div>`:''}
       ${p.problem?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Problem:</b> ${esc(p.problem)}${p.problem_evidence?` <span style="color:#9fbab7">(${esc(p.problem_evidence)})</span>`:''}</div>`:''}
@@ -128,6 +183,7 @@ function clDraftHTML(p,o){
     : `<button class="abtn sm li" onclick="clSendLinkedIn('${o.id}')">${LI} Copy & open LinkedIn</button>`;
   return `<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.07);padding-top:12px">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#9fbab7;margin-bottom:8px">
+      <input type="checkbox" class="ck" ${clSel.has(o.id)?'checked':''} onchange="clSelToggle('${o.id}',this.checked)" aria-label="Select this draft">
       <b style="color:#e3eeec">${CL_CH[o.channel]}</b>${o.kind==='discovery'?' · discovery question':''} · step ${o.step} · ${o.status==='failed'?`<span style="color:#e8a2b0">not sent: ${esc(o.error||'error')}</span> · `:''}${future?`due ${fmtDT(o.due_at)}`:'<span style="color:var(--gold-l)">ready to send</span>'}
       ${o.channel==='linkedin_connect'?`· ${o.body.length}/300 chars`:''}</div>
     ${o.subject?`<div style="font-weight:700;font-size:14px;margin-bottom:4px">${esc(o.subject)}</div>`:''}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Confirming your subscription — Finance Insights</title>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/common.css">
+</head>
+<body>
+<main class="wrap" style="max-width:640px;padding:80px 22px;text-align:center">
+  <h1 id="h" style="font-size:clamp(26px,4vw,38px)">Confirming…</h1>
+  <p id="p" style="color:#4b6b69;font-size:17px;margin-top:14px">One moment.</p>
+  <p style="margin-top:26px"><a class="cta" href="/insights/">Read this week's issue →</a></p>
+</main>
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async () => {
+  const h = document.getElementById('h'), p = document.getElementById('p');
+  const token = new URLSearchParams(location.search).get('token');
+  if (!token) { h.textContent = 'That link is incomplete'; p.textContent = 'The confirmation link is missing its code. Try subscribing again.'; return }
+  try {
+    const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);
+    const { data, error } = await sb.rpc('confirm_subscription', { p_token: token });
+    if (error) throw error;
+    if (data) { h.textContent = "You're in."; p.textContent = 'Confirming was all that was needed — the next issue arrives by email.' }
+    else { h.textContent = 'Already confirmed'; p.textContent = 'This link has been used already, or it has expired. You are on the list either way.' }
+  } catch (e) {
+    h.textContent = 'Something went wrong';
+    p.textContent = 'We could not confirm that link. Reply to any issue and it will be sorted by hand.';
+  }
+})();
+</script>
+</body>
+</html>
