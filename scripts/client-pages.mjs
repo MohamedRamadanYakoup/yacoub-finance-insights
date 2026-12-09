@@ -56,7 +56,7 @@ const footer = `<section class="band"><div class="wrap">
 <footer class="ft"><div class="wrap">
   <div class="cols">
     <div>${brand}<p>QuickBooks bookkeeping, monthly close and Business Partner CFO support for growing small and mid-sized businesses.</p></div>
-    <div><h4>Services</h4><a href="/services/#plans">Monthly plans</a><a href="/services/#projects">Fixed-price projects</a><a href="/how-it-works/">How it works</a><a href="/how-it-works/#faq">FAQ</a></div>
+    <div><h4>Services</h4><a href="/services/#plans">Monthly plans</a><a href="/dealerships/">Car dealerships</a><a href="/services/#projects">Fixed-price projects</a><a href="/how-it-works/">How it works</a><a href="/how-it-works/#faq">FAQ</a></div>
     <div><h4>Finance Insights</h4><a href="/">Home</a><a href="/contact/#about">About Yacoub</a><a href="/how-it-works/#client-story">Client story</a><a href="${NEWS}">Newsletter</a><a href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>
     <div><h4>Get in touch</h4><a href="mailto:${EMAIL}">${EMAIL}</a>${bookBtn('Book your free Health Check', 'sm')}</div>
   </div>
@@ -193,7 +193,7 @@ page({
     <div><b>5×</b><span>stronger cash flow</span></div>
     <div><b>~40K</b><span>entries reconciled</span></div>
   </div>
-  <p class="proof-note">Anonymised results for our US car dealership clients · <a href="/how-it-works/#client-story">Read the client story →</a></p>
+  <p class="proof-note">Anonymised results for our US car dealership clients · <a href="/how-it-works/#client-story">Read the client story →</a> · <a href="/dealerships/">Accounting for dealerships →</a></p>
   ${QUOTE}
 </div></section>
 
@@ -447,6 +447,77 @@ page({
     </div>
   </div>
 </div></section>`,
+});
+
+/* ================= CAR DEALERSHIPS ================= */
+// No prices on this page on purpose: the dealership fee is set on volume at the free Health Check.
+const DEAL_FAQ = [
+  ['Do you work with dealerships on QuickBooks?', 'Yes. I run the books for US car dealerships in QuickBooks Online today: deal and funding posting, floor plan, vehicle costs and department P&amp;Ls.'],
+  ['Can you work from our DMS?', 'I work from your DMS reports and deal jackets and post them to QuickBooks. We confirm the exact setup during the free Health Check.'],
+  ['How is the monthly fee set?', 'On your volume: vehicles sold, transactions and accounts per month. You get a fixed monthly fee in writing after the Health Check, and a fixed-price quote if the books need a clean-up first.'],
+  ['Do you file taxes?', 'No. I don’t provide tax advice, tax filings or audits. I keep your books accurate and tax-ready and give your CPA the reports and schedules they need, on time.'],
+];
+const dealCrumb = [['/dealerships/', 'Car dealerships']];
+page({
+  file: 'dealerships/index.html', url: '/dealerships/', cur: '/dealerships/',
+  title: 'Car dealership bookkeeping &amp; accounting in QuickBooks | Finance Insights',
+  desc: 'Dealership accounting in QuickBooks Online: deal and funding posting, floor plan reconciliation, vehicle-level gross, a 3-day close and a Business Partner CFO. Book a free dealership Health Check.',
+  ld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: DEAL_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, crumbLD(dealCrumb)],
+  body: `
+<section class="hero page"><div class="wrap">
+  ${crumbs(dealCrumb)}
+  <span class="eyebrow">For car dealerships on QuickBooks</span>
+  <h1>Know your true gross. Close in days. Grow with confidence.</h1>
+  <p class="lead">Accounting, financial planning and automation for car dealerships. Accurate books every month, from deal posting to floor plan, and the insight to act on them.</p>
+  <div class="actions">${bookBtn('Book your free dealership Health Check')}<a class="ghost" href="#results">See client results</a></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="eyebrow">Why it matters</span>
+  <h2>Dealership books need dealership discipline</h2>
+  <p class="intro">Small posting errors add up fast across hundreds of deals. Every decision about what to buy, how to price, when to wholesale and how much to borrow rests on your numbers.</p>
+  <div class="grid g2">
+    <div class="card"><h3>When the books are inaccurate</h3>${tick(['Floor plan balances don’t match the lender’s statement', 'Deals funded late, and contracts in transit not tracked', 'Recon, transport and auction costs missing from the unit, so gross looks better than it is', 'Aged inventory hides cash sitting on the lot', 'Month-end takes weeks, and the numbers still aren’t trusted'], 'bad')}</div>
+    <div class="card"><h3>When the books are accurate</h3>${tick(['True front and back gross for every vehicle', 'Floor plan reconciled to the lender every month', 'Funding tracked from contract to cash', 'Inventory ageing you can act on before it costs you', 'Department P&amp;Ls for sales, service and parts, and a fast close'])}</div>
+  </div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">What I deliver</span>
+  <h2>One partner for your dealership’s finance</h2>
+  <p class="intro">Instead of juggling a bookkeeper, an accountant and a consultant, you get one accountable partner who knows how a dealership’s books work, from deal jacket to financial statement.</p>
+  <div class="grid g4">
+    <div class="card">${icon('ledger')}<h3>Books &amp; close</h3><p>Deal posting, funding, floor plan and bank reconciliations, vehicle costs capitalised to each unit, payables and receivables, and a clean monthly close.</p></div>
+    <div class="card">${icon('chart')}<h3>Dealer dashboard</h3><p>Units sold, gross per vehicle, inventory ageing, floor plan exposure and cash position, with a monthly review call.</p></div>
+    <div class="card">${icon('forecast')}<h3>Budget &amp; forecast</h3><p>Annual budget, budget vs. actual, a 13-week cash forecast and scenarios for inventory, hiring, expansion or financing.</p></div>
+    <div class="card">${icon('auto')}<h3>Automation</h3><p>Bank rules, deal and funding workflows, bill capture and reports that refresh themselves, built around your DMS and QuickBooks.</p></div>
+  </div>
+</div></section>
+
+<section class="sec dark" id="results"><div class="wrap">
+  <span class="eyebrow">Results</span>
+  <h2>What changed for our US dealership clients</h2>
+  <p class="intro">High volume, inventory, floor plan financing and thin margins. Here is what happened when we took over their books.</p>
+  <div class="grid g3">${STATS6.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div>
+  ${QUOTE}
+  <p class="fine">Results are anonymised and come from current US car dealership clients. <a class="link" href="/how-it-works/#client-story">Read the full client story →</a></p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <span class="eyebrow">How we start</span>
+  <h2>A free dealership Health Check</h2>
+  <p class="intro">Before you commit to anything, I review your books. You get a written summary, a fixed-price clean-up quote if the books need it, and a fixed monthly fee set on your volume.</p>
+  ${steps3}
+  <p class="more"><a class="link" href="/how-it-works/#90-days">See what happens in your first 90 days →</a></p>
+</div></section>
+
+<section class="sec alt" id="faq"><div class="wrap">
+  <span class="eyebrow">FAQ</span>
+  <h2>Dealership questions</h2>
+  <div class="faq">${DEAL_FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n    ')}</div>
+</div></section>
+
+${nextStep('/contact/', 'About &amp; contact', 'Meet the person behind your numbers', 'Learn about my background, then book your free Health Check or send me an email.')}`,
 });
 
 /* ================= PRIVACY ================= */
