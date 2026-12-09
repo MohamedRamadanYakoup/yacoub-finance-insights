@@ -223,7 +223,7 @@ function render(active, inner){
       ${item('calendar','#/calendar','▦','Calendar',`<span class="count">${n.sch}</span>`)}
       ${item('settings','#/settings','⚙','Settings')}
       <span class="sep"></span>
-      <a href="/" target="_blank" rel="noopener"><span>↗</span>View blog</a><a onclick="signOut()"><span>↪</span>Sign out</a></nav>
+      <a href="/insights/" target="_blank" rel="noopener"><span>↗</span>View blog</a><a onclick="signOut()"><span>↪</span>Sign out</a></nav>
     <div class="bottom">${CLOUD?`<div class="chipst cloud"><i></i>Supabase · online</div>${esc(AUTH.user?.email||'')}`:`<div class="chipst local"><i></i>Local mode · this browser</div>Add Supabase keys to config.js to publish online.`}</div>
   </aside><main class="main" id="main">${inner}</main></div>`;
   if(active==='posts') renderRows();
@@ -242,7 +242,7 @@ function renderLock(){
    :`<p>Local mode — enter your PIN.<br><small>Default 1234 · add Supabase keys to config.js to publish online.</small></p>
    <input id="pin" class="ainput" type="password" maxlength="8" placeholder="PIN" style="text-align:center;letter-spacing:10px;font-size:20px" onkeydown="if(event.key==='Enter')unlock()">
    <button class="abtn gold" style="width:100%;justify-content:center" onclick="unlock()">Unlock</button>`}
-  <a class="abtn" style="width:100%;justify-content:center;margin-top:8px" href="/">← Back to blog</a></div></div>`;
+  <a class="abtn" style="width:100%;justify-content:center;margin-top:8px" href="/insights/">← Back to blog</a></div></div>`;
   setTimeout(()=>($('#em')||$('#pin'))?.focus(),50);
 }
 async function signIn(){const b=$('#signBtn');b.disabled=true;

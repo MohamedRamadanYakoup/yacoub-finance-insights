@@ -17,7 +17,8 @@ for (const name of fs.readdirSync('.')) {
   fs.cpSync(name, path.join(OUT, name), { recursive: true });
 }
 
-const html = fs.readFileSync('index.html', 'utf8');
+// The newsletter app lives at /insights/; it also serves /post/<slug> and unknown links (404).
+const html = fs.readFileSync('insights/index.html', 'utf8');
 fs.writeFileSync(path.join(OUT, '404.html'), html);
 
 const cfgText = fs.existsSync('config.js') ? fs.readFileSync('config.js', 'utf8') : '';
@@ -59,7 +60,8 @@ for (const p of posts) {
   fs.writeFileSync(path.join(dir, 'index.html'), html.replace(/<!--OG-->[\s\S]*?<!--\/OG-->/, og));
 }
 
-const urls = [`${SITE}/`, ...posts.map(p => `${SITE}/post/${encodeURIComponent(p.slug)}`)];
+const PAGES = ['/', '/pricing/', '/dealerships/', '/insights/'];
+const urls = [...PAGES.map(p => `${SITE}${p}`), ...posts.map(p => `${SITE}/post/${encodeURIComponent(p.slug)}`)];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`Built ${posts.length} issue preview page(s).`);
