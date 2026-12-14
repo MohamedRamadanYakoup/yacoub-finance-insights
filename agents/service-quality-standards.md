@@ -1,8 +1,8 @@
-# Service Quality Standards — Bookkeeping & CFO Partner Practice
+# Service Quality Standards — Bookkeeping & Finance Partner Practice
 
-Scope: the three monthly plans (Essentials $450, Growth $1,200, CFO Partner
-$2,500), the free Health Check, and the fixed-price clean-up. These standards
-exist so that "senior review of every close" is a documented control, not a
+Scope: the three monthly plans (Core Books $900, Control $1,600, Finance Partner
+$3,200), the free Health Check, and the fixed-price clean-up. These standards
+exist so that "owner review of every close" is a documented control, not a
 claim, and so quality does not depend on which week it is or how busy you are.
 
 ---
@@ -44,7 +44,7 @@ also fails.
 - A closing letter listing what was fixed, what remains uncertain, and what
   changed in the chart of accounts — the client signs off on it.
 
-**Insights report (Growth and above)**
+**Insights report (Control and above)**
 - Two pages maximum. Three decisions requested, each with a number and a
   recommendation.
 - Any variance above the agreed threshold is explained, not merely displayed.
@@ -70,12 +70,12 @@ Published to the client at onboarding, repeated every month.
 | D+2 | Transactions coded, receipts chased, bank rules applied | Prep |
 | D+3 | Reconciliations complete; draft statements produced | Prep |
 | D+4 | Senior review against the checklist (§4); corrections applied | Reviewer |
-| D+5 | Pack + insights delivered; meeting held (Growth/CFO within 5 business days) | Partner |
+| D+5 | Pack + insights delivered; meeting held (Control/Finance Partner within 5 business days) | Partner |
 | D+10 | Any adjusting entries from client discussion posted and re-issued | Prep |
 
-Essentials: close by D+7, quarterly 30-minute review.
-Growth: close by D+5, monthly 30-minute review, monthly insights report.
-CFO Partner: close by D+4, monthly 60-minute review, forecast refresh, lender
+Core Books: close by D+7, quarterly 30-minute review.
+Control: close by D+5, monthly 30-minute review, monthly insights report.
+Finance Partner: close by D+4, monthly 60-minute review, forecast refresh, lender
 and investor packs on request.
 
 If a client's own delay (missing receipts, unanswered questions) threatens the
@@ -137,9 +137,9 @@ does not change behaviour is a diary, not a control.
 
 ## 6. Client communication
 
-- Growth and CFO Partner: reply within one business day; same day for anything
+- Control and Finance Partner: reply within one business day; same day for anything
   touching cash, payroll or a deadline.
-- CFO Partner: 4 business hours during the working week, with an out-of-hours
+- Finance Partner: 4 business hours during the working week, with an out-of-hours
   acknowledgement.
 - "No surprises": if a number will look bad, the client hears it from you before
   they see it in the pack.

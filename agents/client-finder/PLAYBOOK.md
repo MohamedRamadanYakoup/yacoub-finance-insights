@@ -43,7 +43,8 @@ curl -sS -X POST "$API/agent_ingest" -H "apikey: $AK" -H "Content-Type: applicat
 - `what_worked` / `what_failed`: prospects who replied, booked or became clients,
   and those lost or skipped, with Mohamed's notes. Find more like the first group
   and fewer like the second. Say in the summary what you changed because of them.
-- `needs_followup`: contacted prospects with no reply for 4+ days.
+- `needs_followup`: contacted prospects with no reply: 4+ days after the first
+  touch (step 2 is next), or 6+ days after step 2 (step 3 is next).
 - `needs_research`: prospects Mohamed added by hand. They need research and a
   first message.
 - `recent_signals`: market news you already saved. Don't save it again.
@@ -78,7 +79,7 @@ reason to need help now. Strongest signals first:
    example `"dealership" "office manager" QuickBooks`,
    `"auto dealer" controller job [state]` or `"used car" bookkeeper hiring`.
    A dealership hiring for this has a finance gap today. Mohamed costs less than
-   a full-time controller and gives a senior review.
+   a full-time controller and reviews every close himself against a checklist.
 2. **Growth or change:** a new rooftop, an acquisition, a buy-sell, new ownership,
    a franchise addition or a new building. Check local news, the Haig Report and
    press releases.
@@ -126,8 +127,9 @@ Then for each prospect:
   - Below 40 → don't add it.
 - `fit_reasons`: 1-2 sentences of evidence, not adjectives.
 - `recommended_plan`: the plan and the one problem it solves for them, for
-  example: "Growth ($1,200/mo): 13-week cash forecast for floor-plan pressure;
-  cheaper than the controller they're hiring."
+  example: "Control ($1,600/mo): 13-week cash forecast for floor-plan pressure;
+  cheaper than the controller they're hiring." Use only the plan names in
+  `profile.plans` (Core Books, Control, Finance Partner).
 - `signal` (one sentence) and `signal_url` (the page that proves it).
 
 ### 3b. Qualify every lead: can we serve them, and do they have a problem?
@@ -138,7 +140,7 @@ time and his reputation.
 **A. Can Mohamed serve them properly?** All of these must be true, or drop it:
 - It matches `icp` and is not matched by `avoid`.
 - Its size fits a plan in `profile.plans` (for example, a 40-rooftop group
-  needs a finance team, not Mohamed; a one-car lot rarely pays $450/mo).
+  needs a finance team, not Mohamed; a one-car lot rarely pays $900/mo).
 - Its books can run on QuickBooks Online, or it can move to it. A dealer
   locked into a full in-house accounting team or a DMS-only general ledger with
   a controller already in place is a poor fit.
@@ -181,7 +183,7 @@ approves it in the dashboard, so it must be ready to send as written.
 never a pitch:
 
 > **Hard rule: no pricing anywhere.** No fee, no "from $X", no plan names
-> ("Essentials", "Growth", "Control"), no "packages", no "for less than a
+> ("Core Books", "Control", "Finance Partner"), no "packages", no "for less than a
 > full-time controller". If a draft contains a number with a currency symbol or
 > a monthly cost, it is wrong — rewrite it. Mohamed wants to understand the
 > business before anything is priced, and a quoted fee in a first email ends that
@@ -205,10 +207,11 @@ never a pitch:
    standard, taken only from `profile.quality` (and `profile.offer`); then one
    proof point from `profile.proof` or the `quote`, framed for dealers. If
    `profile.quality` is empty, use only the proof point. Real numbers only.
-6. **Safety, then a soft close.** Include this sentence, word for word: "I'm not
-   selling anything in this note, and I won't pitch you on a call: I'd like to
-   understand how the finance side runs there, and I'll tell you honestly whether
-   I can help." Then offer fifteen minutes to compare notes. Mention the free
+6. **Honest framing, then a soft close.** Say plainly what the note is, in your
+   own words for each prospect, for example: "This is a first note, not a
+   proposal. I'd like to understand how the finance side runs there, and I'll
+   tell you honestly whether I can help." Never claim you are not selling: this
+   is a sales note, and saying otherwise is untrue. Then offer fifteen minutes to compare notes. Mention the free
    Health Check only if they ask what a next step looks like — never as the ask
    in a first email.
 
@@ -242,7 +245,7 @@ question about your books"). No clickbait, no all lowercase.
 - Step 2, due now: give value, not "just checking in". Share one useful insight,
   ideally from this week's market pulse, tied to their situation, then ask again
   softly. Under 90 words. Same channel as the last message sent.
-- Step 3, due now: a polite last note. Close the loop and leave the door open.
+- Step 3, due now (`needs_followup` lists it only 6+ days after step 2): a polite last note. Close the loop and leave the door open.
   Under 60 words.
 - For an `unconfirmed` prospect (no reply to the discovery email), step 2
   repeats the one question in a friendlier, shorter way; don't pitch.
@@ -286,7 +289,7 @@ POST to `agent_ingest` with:
                  "size_hint":"", "contact_name":"", "contact_role":"", "email":"", "linkedin_url":"", "phone":"",
                  "signal":"", "signal_url":"", "fit_score":0, "fit_reasons":"", "recommended_plan":"",
                  "qualification":"confirmed|unconfirmed", "problem":"", "problem_evidence":"", "found_via":"",
-                 "outreach":[{"channel":"email|linkedin_connect|linkedin_message", "kind":"pitch|discovery", "step":1, "subject":"", "body":"", "due_at":"ISO time"}]}],
+                 "outreach":[{"channel":"email|linkedin_connect|linkedin_message", "kind":"discovery", "step":1, "subject":"", "body":"", "due_at":"ISO time"}]}],
   "research":  [{"prospect_id":"", "...same fields as a prospect...": "", "outreach":[]}],
   "followups": [{"prospect_id":"", "channel":"", "kind":"followup", "step":2, "subject":"", "body":"", "due_at":"ISO time"}],
   "signals":   [{"dedupe_key":"", "title":"", "summary":"", "why_it_matters":"", "content_idea":"", "category":"", "relevance":0, "url":"", "published_on":"YYYY-MM-DD"}]

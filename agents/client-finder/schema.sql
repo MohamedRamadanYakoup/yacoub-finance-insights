@@ -172,7 +172,9 @@ begin
                  from public.outreach o where o.prospect_id = p.id and o.status = 'sent')))
         from public.prospects p
         where p.status = 'contacted'
-          and p.last_contact_at < now() - interval '4 days'
+          -- step 2 goes 4 days after the first touch; step 3 waits 6 more days after step 2
+          and p.last_contact_at < now() - case when (select coalesce(max(step),0) from public.outreach o
+                where o.prospect_id = p.id and o.status='sent') >= 2 then interval '6 days' else interval '4 days' end
           and not exists (select 1 from public.outreach o where o.prospect_id = p.id and o.status in ('draft','approved','failed'))
           and (select coalesce(max(step),0) from public.outreach o where o.prospect_id = p.id and o.status='sent') < 3), '[]'),
     -- added by you by hand (or left without drafts): research them and write the first touch
@@ -286,7 +288,7 @@ update public.agent_profile set data = '{
   "mailing_address": "",
   "offer": "QuickBooks Online bookkeeping, monthly close, financial reporting, 13-week cash forecasting and Business Partner CFO support for growing SMEs.",
   "entry_offer": "Free Financial Health Check: a 30-minute call, a read-only review of the books and a written summary with what to fix first.",
-  "plans": "Essentials $450/mo (up to 150 transactions, owner-run). Growth $1,200/mo (up to 400 transactions, monthly insights report, 13-week cash forecast). CFO Partner $2,500/mo (up to 1,000 transactions, budget, scenarios, lender and investor packs). 10% off paid annually. Fixed-price clean-up if needed.",
+  "plans": "Core Books $900/mo (up to 150 transactions, owner-run). Control $1,600/mo (up to 400 transactions, monthly insights report, 13-week cash forecast). Finance Partner $3,200/mo (up to 1,000 transactions, annual budget, scenarios, lender and investor packs). 8% off paid annually. $500 setup fee. Fixed-price clean-up if needed.",
   "proof": "For US car dealership clients: about 40,000 entries reconciled, about $10M recovered, monthly close cut from 10 days to 3, 5x stronger cash flow.",
   "quote": "\"Thanks for saving my money.\" — Car dealership client, United States",
   "background": "FP&A and financial reporting: budgeting, forecasting, cash flow planning, month-end and year-end close, reconciliations, audit support, Power BI dashboards, automation, finance system migrations.",

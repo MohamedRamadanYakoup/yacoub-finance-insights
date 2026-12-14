@@ -19,14 +19,27 @@
 <script>
 (async () => {
   const h = document.getElementById('h'), p = document.getElementById('p');
-  const token = new URLSearchParams(location.search).get('token');
+  const q = new URLSearchParams(location.search), token = q.get('token'), unsub = q.get('unsubscribe');
+  if (unsub) {
+    try {
+      const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);
+      const { error } = await sb.rpc('unsubscribe', { p_token: unsub });
+      if (error) throw error;
+      h.textContent = "You're unsubscribed";
+      p.textContent = 'You will get no more emails from Finance Insights, and your address has been deleted from the list.';
+    } catch (e) {
+      h.textContent = 'Something went wrong';
+      p.textContent = 'We could not unsubscribe that link. Reply to any issue with "unsubscribe" and it will be done by hand.';
+    }
+    return;
+  }
   if (!token) { h.textContent = 'That link is incomplete'; p.textContent = 'The confirmation link is missing its code. Try subscribing again.'; return }
   try {
     const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);
     const { data, error } = await sb.rpc('confirm_subscription', { p_token: token });
     if (error) throw error;
     if (data) { h.textContent = "You're in."; p.textContent = 'Confirming was all that was needed — the next issue arrives by email.' }
-    else { h.textContent = 'Already confirmed'; p.textContent = 'This link has been used already, or it has expired. You are on the list either way.' }
+    else { h.textContent = 'This link no longer works'; p.textContent = 'It has been used already, or it has expired. If you confirmed before, you are on the list. If not, please subscribe again.' }
   } catch (e) {
     h.textContent = 'Something went wrong';
     p.textContent = 'We could not confirm that link. Reply to any issue and it will be sorted by hand.';

@@ -69,7 +69,10 @@ Use WebSearch and WebFetch for research.
    - finance itself → `Finance`
    - business owners and entrepreneurs → `Business`
 
-   Roughly one in four issues should be `Business`.
+   Write for the people who buy the service: business owners and operators.
+   At least one in two issues is `Business`, and `Finance` issues are written so
+   an owner can act on them. `Career Growth` and `AI` together are at most one
+   in four.
 4. If a planned title is weak, outdated or overlaps a published issue, don't
    change it silently. Propose a `plan_change` with the reason.
 5. Pick topics people are already asking about. Search what finance
@@ -122,7 +125,11 @@ for changes on a draft, rewrite that one first.
 - Follow `content_never`.
 
 ### Quality bar before you return a draft
-Read it as a busy finance manager, then as a business owner. Check:
+Read it as a business owner first, then as a busy finance manager. Check:
+- Is the title 45 characters or fewer, so it is not cut off in feeds and inboxes?
+- Does the issue make one idea, not three?
+- Does it end with one soft line offering the free Health Check (no price), and
+  no other call to action?
 - Would they stop scrolling at the title?
 - Does the first paragraph make them need the second?
 - Is every section earning its place?

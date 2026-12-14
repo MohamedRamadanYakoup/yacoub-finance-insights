@@ -21,6 +21,23 @@ Open `index.html` in a browser, then go to **Dashboard** and enter the PIN **123
 **2. Create the database.** In Supabase, open **SQL Editor**, select **New query**, paste all of `supabase/schema.sql`, and select **Run**.
 > If you see an error about `pg_cron`, open **Database → Extensions**, enable **pg_cron**, and run the file again. Scheduled issues still go live on time without it.
 
+**2b. Add the agents, forms and reply watcher.** Run these files the same way, in this order. Each one is safe to run again.
+1. `agents/client-finder/schema.sql` (prospects, outreach, agent keys; it fills the business profile only when it is empty)
+2. `agents/content-writer/schema.sql`
+3. `supabase/migrations/2026-12-08-reply-watch.sql`
+4. `supabase/migrations/2026-12-08-site-forms.sql`
+5. `supabase/migrations/2026-12-14-review-fixes.sql`
+
+The reply watcher, subscriber mailer and enquiry notifier are scheduled scripts that run outside this repo. They all use one shared key. Make a long random key, keep it only in the scripts' secret store, and save its hash:
+```sql
+insert into public.reply_watch_secret (id, key_hash)
+values (1, encode(sha256(convert_to('PASTE-THE-KEY-HERE', 'UTF8')), 'hex'))
+on conflict (id) do update set key_hash = excluded.key_hash;
+```
+Then deploy the email sender: `supabase functions deploy send-approved-email` (setup notes are in `agents/client-finder/README.md`).
+
+Newsletter emails must carry an unsubscribe link to `https://mohamedyacoub.com/confirm/?unsubscribe=<token>`. With `pg_cron` on, unconfirmed signups older than 30 days are deleted every night.
+
 **3. Create your admin login.** Go to **Authentication → Users → Add user → Create new user**. Enter your email and a strong password, and tick **Auto Confirm User**.
 
 **4. Block public sign-ups.** Go to **Authentication → Sign In / Providers** and turn off **Allow new users to sign up**.

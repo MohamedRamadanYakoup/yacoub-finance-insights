@@ -156,9 +156,9 @@ function clCard(p){
     <div style="flex:1;min-width:240px">
       <div style="font-size:17px;font-weight:800">${esc(p.company)} <small style="font-weight:500;color:#8eaaa7">${esc([p.city,p.region,p.country].filter(Boolean).join(', '))}${p.size_hint?' · '+esc(p.size_hint):''}</small></div>
       <div style="font-size:13px;color:#9fbab7;margin-top:3px">${p.contact_name?`<b style="color:#e3eeec">${esc(p.contact_name)}</b>${p.contact_role?' · '+esc(p.contact_role):''} · `:''}
-        ${p.website?`<a href="${esc(p.website)}" target="_blank" rel="noopener" style="color:var(--gold-l)">website</a> · `:''}${p.linkedin_url?`<a href="${esc(p.linkedin_url)}" target="_blank" rel="noopener" style="color:var(--gold-l)">LinkedIn</a> · `:''}${p.email?esc(p.email)+' · ':''}${p.phone?esc(p.phone):''}</div>
+        ${p.website?`<a href="${esc(safeUrl(p.website))}" target="_blank" rel="noopener" style="color:var(--gold-l)">website</a> · `:''}${p.linkedin_url?`<a href="${esc(safeUrl(p.linkedin_url))}" target="_blank" rel="noopener" style="color:var(--gold-l)">LinkedIn</a> · `:''}${p.email?esc(p.email)+' · ':''}${p.phone?esc(p.phone):''}</div>
       ${clReplyHTML(p)}
-      ${p.signal?`<div style="margin-top:10px;font-size:14px"><b style="color:var(--gold-l)">Why now:</b> ${esc(p.signal)} ${p.signal_url?`<a href="${esc(p.signal_url)}" target="_blank" rel="noopener" style="color:#8fe0d0">source ↗</a>`:''}</div>`:''}
+      ${p.signal?`<div style="margin-top:10px;font-size:14px"><b style="color:var(--gold-l)">Why now:</b> ${esc(p.signal)} ${p.signal_url?`<a href="${esc(safeUrl(p.signal_url))}" target="_blank" rel="noopener" style="color:#8fe0d0">source ↗</a>`:''}</div>`:''}
       ${p.fit_reasons?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Why they fit:</b> ${esc(p.fit_reasons)}</div>`:''}
       ${p.problem?`<div style="margin-top:6px;font-size:13px;color:#cfe0de"><b>Problem:</b> ${esc(p.problem)}${p.problem_evidence?` <span style="color:#9fbab7">(${esc(p.problem_evidence)})</span>`:''}</div>`:''}
       ${p.qualification==='unconfirmed'?`<div style="margin-top:6px;font-size:13px;color:var(--gold-l)"><b>Problem not confirmed yet:</b> the first email asks how they run their books today.</div>`:''}
@@ -245,7 +245,7 @@ async function clSendApproved(){
 async function clSendLinkedIn(id){
   const o = clO(id), p = clP(o.prospect_id);
   try{ await navigator.clipboard.writeText(o.body) }catch(e){}
-  window.open(p.linkedin_url || `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent([p.contact_name,p.company].filter(Boolean).join(' '))}`,'_blank','noopener');
+  window.open(safeUrl(p.linkedin_url)!=="#" ? safeUrl(p.linkedin_url) : `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent([p.contact_name,p.company].filter(Boolean).join(' '))}`,'_blank','noopener');
   clDo(()=>clMarkSent(o), 'Message copied. Paste it in LinkedIn and send.');
 }
 async function clCopy(id){ const o = clO(id); try{ await navigator.clipboard.writeText((o.subject?o.subject+'\n\n':'')+clBody(o)); toast('Copied') }catch(e){ toast('⚠ Copy blocked by the browser') } }
@@ -295,7 +295,7 @@ function viewPulse(){
     ${s.summary?`<p style="font-size:14px;margin-top:8px;color:#cfe0de">${esc(s.summary)}</p>`:''}
     ${s.why_it_matters?`<p style="font-size:14px;margin-top:6px"><b style="color:var(--gold-l)">Why it matters:</b> ${esc(s.why_it_matters)}</p>`:''}
     ${s.content_idea?`<p style="font-size:14px;margin-top:6px"><b style="color:#8fe0d0">Content idea:</b> ${esc(s.content_idea)}</p>`:''}
-    ${s.url?`<a class="hint" href="${esc(s.url)}" target="_blank" rel="noopener" style="color:#8fe0d0">source ↗</a>`:''}</div>`).join('')
+    ${s.url?`<a class="hint" href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener" style="color:#8fe0d0">source ↗</a>`:''}</div>`).join('')
   :`<div class="panel" style="text-align:center;color:#8eaaa7;padding:40px">No market signals yet. They arrive with the agent’s daily run.</div>`}`;
 }
 
