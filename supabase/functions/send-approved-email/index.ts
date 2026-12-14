@@ -104,7 +104,8 @@ Deno.serve(async (req) => {
       if (!claimed?.length) continue;
       try {
         if (!p?.email) throw new Error("The prospect has no email address.");
-        if (["lost", "skipped", "won"].includes(p.status)) throw new Error(`The prospect is marked ${p.status}.`);
+        // Only open leads get mail: a reply ("no" included) moves the lead out of new/contacted and stops every follow-up.
+        if (!["new", "contacted"].includes(p.status)) throw new Error(`The prospect is marked ${p.status}.`);
         if (!o.subject?.trim()) throw new Error("The email has no subject.");
         await sendMail(token, from, p.email, o.subject, buildBody(o.body, profile.signature ?? "", profile.mailing_address));
         await db.from("prospects").update({

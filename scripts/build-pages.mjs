@@ -19,7 +19,10 @@ for (const name of fs.readdirSync('.')) {
 }
 
 const html = fs.readFileSync('insights/index.html', 'utf8');
-fs.writeFileSync(path.join(OUT, '404.html'), html);
+// 404 reuses the newsletter app, but must not be indexed or claim /insights/ as its canonical page
+fs.writeFileSync(path.join(OUT, '404.html'), html
+  .replace(/<link rel="canonical"[^>]*>\s*/i, '')
+  .replace(/<head>/i, '<head>\n<meta name="robots" content="noindex">'));
 
 const cfgText = fs.existsSync('config.js') ? fs.readFileSync('config.js', 'utf8') : '';
 const url = (cfgText.match(/supabaseUrl\s*:\s*['"]([^'"]+)['"]/) || [])[1];
@@ -38,7 +41,7 @@ if (url && key) {
 } else console.warn('config.js has no Supabase keys — skipping preview pages.');
 
 for (const p of posts) {
-  if (!p.slug) continue;
+  if (!p.slug || !/^[a-z0-9][a-z0-9-]*$/i.test(p.slug)) continue;   // slug becomes a folder name: no '..' or '/'
   const link = `${SITE}/post/${encodeURIComponent(p.slug)}`;
   const img = p.cover_img || `${SITE}/assets/og-default.png`;
   const title = `${p.title} — Finance Insights${p.issue ? ' #' + p.issue : ''}`;

@@ -13,6 +13,7 @@ create table if not exists public.subscribers (
   created_at timestamptz not null default now()
 );
 alter table public.subscribers enable row level security;
+drop policy if exists "admin reads subscribers" on public.subscribers;
 create policy "admin reads subscribers" on public.subscribers
   for select to authenticated using (public.is_admin());
 
@@ -24,6 +25,7 @@ create table if not exists public.enquiries (
   created_at timestamptz not null default now()
 );
 alter table public.enquiries enable row level security;
+drop policy if exists "admin reads enquiries" on public.enquiries;
 create policy "admin reads enquiries" on public.enquiries
   for select to authenticated using (public.is_admin());
 
@@ -37,8 +39,10 @@ create table if not exists public.case_studies (
   created_at timestamptz not null default now()
 );
 alter table public.case_studies enable row level security;
+drop policy if exists "anyone reads published case studies" on public.case_studies;
 create policy "anyone reads published case studies" on public.case_studies
   for select to anon, authenticated using (published = true);
+drop policy if exists "admin manages case studies" on public.case_studies;
 create policy "admin manages case studies" on public.case_studies
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
@@ -85,7 +89,8 @@ grant execute on function public.subscribe(text, text) to anon, authenticated;
 grant execute on function public.confirm_subscription(text) to anon, authenticated;
 grant execute on function public.submit_enquiry(text, text, text) to anon, authenticated;
 
--- Key-protected helpers used by the scheduled agents (see reply_watch.py and friends).
+-- Key-protected helpers used by the scheduled watcher scripts (reply watcher, subscriber mailer,
+-- enquiry notifier). Those scripts run outside this repo; see SETUP.md.
 create or replace function public.pending_subscribers(p_key text) returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
 declare expected text;

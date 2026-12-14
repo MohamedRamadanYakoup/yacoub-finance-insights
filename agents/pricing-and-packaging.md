@@ -1,5 +1,7 @@
 # Pricing & Packaging — the practice, repriced fairly
 
+> **Historical analysis.** This note made the case for the 2026-12-08 repricing. The live plans are Core Books $900, Control $1,600 and Finance Partner $3,200 (see `services/index.html`). Essentials, Growth and CFO Partner are legacy names: use them only for existing clients on legacy prices.
+
 Built from your answers on 8 Dec. Where a number is an estimate it is labelled;
 nothing here is invented.
 
