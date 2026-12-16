@@ -48,11 +48,11 @@ const header = cur => `<a class="skip" href="#main">Skip to content</a>
   <nav class="mnav" id="mnav" aria-label="Mobile">${NAV.map(([h, t]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ''}>${e(t)}</a>`).join('')}</nav>
 </header>`;
 
-const footer = `<section class="band"><div class="wrap">
+const footer = (bandExtra = '') => `<section class="band"><div class="wrap">
   <h2>Let’s talk about your numbers</h2>
   <p>Start with a free Financial Health Check: a 30-minute call and a short written summary of what is working, where the gaps are and what to fix first, whether or not you work with me.</p>
   ${bookBtn()}
-</div></section>
+${bandExtra ? bandExtra + '\n' : ''}</div></section>
 <footer class="ft"><div class="wrap">
   <div class="cols">
     <div>${brand}<p>QuickBooks bookkeeping, monthly close and Business Partner CFO support for growing small and mid-sized businesses.</p></div>
@@ -67,7 +67,7 @@ const footer = `<section class="band"><div class="wrap">
 const crumbs = list => `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>${list.map(([h, t], i) => i === list.length - 1 ? `<span aria-hidden="true">›</span><span aria-current="page">${e(t)}</span>` : `<span aria-hidden="true">›</span><a href="${h}">${e(t)}</a>`).join('')}</nav>`;
 const crumbLD = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['/', 'Home'], ...list].map(([h, t], i) => ({ '@type': 'ListItem', position: i + 1, name: t, item: SITE + h })) });
 
-const page = ({ file, url, title, desc, cur, body, ld = [] }) => {
+const page = ({ file, url, title, desc, cur, body, ld = [], head = '', band = '', tail = '' }) => {
   const lds = (Array.isArray(ld) ? ld : [ld]).map(x => `<script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n');
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -103,15 +103,15 @@ ${GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${G
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/common.css">
 <link rel="stylesheet" href="/assets/site.css">
-${url === '/' ? `<script>/* old #/ links from the first version of the site */(function(){var h=location.hash;if(h.indexOf('#/admin')===0)location.replace('/admin/'+h.replace('#/admin','#'));else if(h.indexOf('#/post/')===0)location.replace('/post/'+h.slice(7))})();</script>\n` : ''}${lds}
+${head ? head + '\n' : ''}${url === '/' ? `<script>/* old #/ links from the first version of the site */(function(){var h=location.hash;if(h.indexOf('#/admin')===0)location.replace('/admin/'+h.replace('#/admin','#'));else if(h.indexOf('#/post/')===0)location.replace('/post/'+h.slice(7))})();</script>\n` : ''}${lds}
 </head>
 <body>
 ${header(cur)}
 <main id="main">
 ${body.trim()}
 </main>
-${footer}
-</body>
+${footer(band)}
+${tail ? tail + '\n' : ''}</body>
 </html>
 `;
   const out = path.join(ROOT, file);
@@ -122,7 +122,7 @@ ${footer}
 const tick = (a, cls = '') => `<ul class="ticks ${cls}">${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const org = {
   '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Finance Insights by Mohamed Yacoub',
-  url: SITE + '/', email: EMAIL, image: OG, logo: SITE + '/assets/mark.svg', priceRange: '$450–$2,500 per month',
+  url: SITE + '/', email: EMAIL, image: OG, logo: SITE + '/assets/mark.svg', priceRange: '$900–$3,200 per month',
   description: 'QuickBooks Online bookkeeping, monthly close, financial reporting and Business Partner CFO services for growing SMEs.',
   areaServed: ['North America', 'Europe', 'Middle East'], sameAs: [LI],
   founder: { '@type': 'Person', name: 'Mohamed Yacoub', jobTitle: 'Business Partner CFO', sameAs: [LI] },
@@ -167,11 +167,20 @@ const report = `<figure class="report" aria-label="Example of a monthly insights
   <ul class="rp-notes"><li><b>What changed:</b> collections improved after weekly follow-ups.</li><li><b>Watch:</b> software costs up 18% vs. budget; two unused subscriptions flagged.</li></ul>
 </figure>`;
 
+
+/* ---------- page-specific extras (kept as exact strings) ---------- */
+// Home: loads published client quotes from Supabase public.case_studies; the section stays hidden when there are none.
+const HOME_TAIL = "<script src=\"/config.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>\n<script>\n/* Client quotes render only when published rows exist in public.case_studies.\n   Nothing is invented: an empty table leaves the section hidden. */\n(async function(){\n  if(!window.FI_CONFIG || !FI_CONFIG.supabaseUrl) return;\n  try{\n    const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);\n    const {data,error} = await sb.from('case_studies')\n      .select('client_label,sector,headline_metric,story,quote,quote_author,sort')\n      .order('sort',{ascending:true});\n    if(error || !data || !data.length) return;\n    const esc = s => String(s==null?'':s).replace(/[&<>\"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n    document.getElementById('csList').innerHTML = data.map(c => `\n      <article class=\"cs-card\">\n        ${c.quote ? `<blockquote>“${esc(c.quote)}”</blockquote>` : `<p style=\"margin:0;font-size:16px;line-height:1.6\">${esc(c.story||'')}</p>`}\n        ${c.headline_metric ? `<div class=\"cs-metric\">${esc(c.headline_metric)}</div>` : ''}\n        <div class=\"cs-meta\">${esc(c.client_label)}${c.quote_author ? ' · '+esc(c.quote_author) : ''}</div>\n      </article>`).join('');\n    document.getElementById('csSec').hidden = false;\n  }catch(e){ /* stay hidden */ }\n})();\n</script>";
+// Contact: enquiry form styles, form markup (inside the closing band) and the submit script (Supabase rpc submit_enquiry).
+const CONTACT_STYLE = "<style>\n.cform{max-width:620px;margin-top:26px;text-align:left}\n.cf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}\n.cform input,.cform textarea{width:100%;padding:13px 15px;border-radius:12px;border:1px solid rgba(0,0,0,.18);font:inherit;background:#fff;color:inherit}\n.cform textarea{resize:vertical;min-height:110px}\n.cf-actions{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}\n.cf-note{font-size:14px;opacity:.7}\n.cf-msg{margin-top:12px;font-size:15px;font-weight:600}\n@media(max-width:640px){.cf-row{grid-template-columns:1fr}}\n</style>";
+const CONTACT_FORM = "  <form class=\"cform\" id=\"cform\" onsubmit=\"return sendEnquiry(event)\">\n    <div class=\"cf-row\">\n      <input name=\"name\" autocomplete=\"name\" placeholder=\"Your name\">\n      <input name=\"email\" type=\"email\" required autocomplete=\"email\" placeholder=\"you@company.com\">\n    </div>\n    <textarea name=\"message\" rows=\"4\" required minlength=\"10\" placeholder=\"What are you trying to fix? A sentence or two is enough.\"></textarea>\n    <div class=\"cf-actions\"><button class=\"cta\" type=\"submit\">Send message</button><span class=\"cf-note\">or use the booking link above</span></div>\n    <p class=\"cf-msg\" id=\"cf-msg\" role=\"status\" aria-live=\"polite\"></p>\n  </form>";
+const CONTACT_TAIL = "<script src=\"/config.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>\n<script>\nasync function sendEnquiry(e){\n  e.preventDefault();\n  const f = e.target, btn = f.querySelector('button'), msg = document.getElementById('cf-msg');\n  const name = f.elements['name'].value.trim(), email = f.elements['email'].value.trim(), text = f.elements['message'].value.trim();\n  btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = '';\n  try {\n    const sb = window.supabase.createClient(FI_CONFIG.supabaseUrl, FI_CONFIG.supabaseAnonKey);\n    const { data, error } = await sb.rpc('submit_enquiry', { p_name: name, p_email: email, p_message: text });\n    if (error) throw error;\n    if (!data || !data.ok) throw new Error((data && data.error) || 'Could not send that.');\n    f.innerHTML = '<p class=\"cf-msg\">Thank you — your message is with me. I reply within one business day.</p>';\n  } catch (err) {\n    msg.textContent = err.message || 'Could not send just now. Email yacoub@mohamedyacoub.com instead.';\n    btn.disabled = false; btn.textContent = 'Send message';\n  }\n  return false;\n}\n</script>";
+
 /* ================= HOME ================= */
 page({
-  file: 'index.html', url: '/', cur: '/',
+  file: 'index.html', url: '/', cur: '/', tail: HOME_TAIL,
   title: 'QuickBooks bookkeeping &amp; Business Partner CFO for SMEs | Finance Insights',
-  desc: 'Accurate books, clear numbers, confident decisions for growing SMEs. QuickBooks Online bookkeeping, monthly close, reporting and Business Partner CFO support from $450/month. Book a free Health Check.',
+  desc: 'Accurate books, clear numbers, confident decisions for growing SMEs. QuickBooks Online bookkeeping, monthly close, reporting and Business Partner CFO support from $900/month. Book a free Health Check.',
   ld: org,
   body: `
 <section class="hero home"><div class="wrap split">
@@ -204,6 +213,25 @@ page({
   <div class="card pains">${tick(['Profit looks healthy, yet cash keeps running short', 'Unpaid invoices sit uncollected for months', 'Rising and duplicate costs go unnoticed', 'Year-end, tax advisor and bank requests turn into a scramble'], 'bad cols')}</div>
   <p class="bridge">The fix isn’t another app. It’s one person who owns your numbers from the first entry to the final decision.</p>
 </div></section>
+<section class="sec alt"><div class="wrap">
+  <span class="eyebrow">The proof</span>
+  <h2>What changing the books actually changed</h2>
+  <p class="intro">Not a promise — the numbers from the dealership books I run.</p>
+  <div class="grid g3">
+    <div class="stat"><b>10 → 3</b><span>days to close the month, with a P&amp;L review every month</span></div>
+    <div class="stat"><b>~40K</b><span>entries recorded and reconciled</span></div>
+    <div class="stat"><b>~$10M</b><span>recovered for clients</span></div>
+  </div>
+  <p class="intro" style="margin-top:22px"><a href="/how-it-works/#client-story" style="color:var(--gold-d);font-weight:700">Read the full client story →</a></p>
+  <div class="trustrow">
+    <span>MBA-qualified</span><span>QuickBooks Online</span><span>Senior review of every close</span><span>Fixed monthly fee</span>
+  </div>
+</div></section>
+<section class="sec" id="csSec" hidden><div class="wrap">
+  <span class="eyebrow">In their words</span>
+  <h2>What clients say</h2>
+  <div class="grid g3" id="csList"></div>
+</div></section>
 
 <section class="sec alt"><div class="wrap">
   <span class="eyebrow">The solution</span>
@@ -228,11 +256,11 @@ page({
 <section class="sec alt"><div class="wrap">
   <span class="eyebrow">Then, a plan that fits</span>
   <h2>Fixed monthly fees, no hourly surprises</h2>
-  <p class="intro">After the Health Check, you choose the level of support you need. Prices in USD, confirmed on your real volume. Pay annually and save 10%.</p>
+  <p class="intro">After the Health Check, you choose the level of support you need. Prices in USD, confirmed on your real accounts and volume. Pay annually and save 8%.</p>
   <div class="grid g3 mini">
-    <a class="card" href="/services/#plans"><h3>Essentials</h3><div class="price">$450<small>/mo</small></div><p>Accurate, on-time books for owner-run businesses.</p></a>
-    <a class="card pop" href="/services/#plans"><span class="badge">Most popular</span><h3>Growth</h3><div class="price">$1,200<small>/mo</small></div><p>Books, monthly insights and a cash forecast for growing SMEs.</p></a>
-    <a class="card" href="/services/#plans"><h3>CFO Partner</h3><div class="price">$2,500<small>/mo</small></div><p>Books plus CFO-level planning for growth, financing or expansion.</p></a>
+    <a class="card" href="/services/#plans"><h3>Core Books</h3><div class="price">$900<small>/mo</small></div><p>Accurate, on-time books for owner-run businesses.</p></a>
+    <a class="card pop" href="/services/#plans"><span class="badge">Most popular</span><h3>Control</h3><div class="price">$1,600<small>/mo</small></div><p>Books, monthly insights and a cash forecast for growing SMEs.</p></a>
+    <a class="card" href="/services/#plans"><h3>Finance Partner</h3><div class="price">$3,200<small>/mo</small></div><p>Books plus CFO-level planning for growth, financing or expansion.</p></a>
   </div>
   <p class="more"><a class="link" href="/services/">Compare what each plan includes →</a></p>
 </div></section>
@@ -257,8 +285,8 @@ ${nextStep('/how-it-works/', 'How it works', 'From messy books to a clear plan i
 /* ================= SERVICES ================= */
 const plan = o => `<div class="plan${o.pop ? ' pop' : ''}">${o.pop ? '<span class="badge">Most popular</span>' : ''}
       <h3>${o.name}</h3><p class="for">${o.for}</p>
-      <div class="price">${o.price}<small>/mo</small></div><div class="annual">${o.annual}/mo paid annually (save 10%)</div>
-      <div class="limits"><div><span>Transactions / month</span><b>up to ${o.tx}</b></div><div><span>Bank, card &amp; loan accounts</span><b>up to ${o.acc}</b></div><div><span>Review meetings</span><b>${o.meet}</b></div><div><span>Automation workflows</span><b>${o.auto}</b></div></div>
+      <div class="price">${o.price}<small>/mo</small></div><div class="annual">${o.annual}/mo paid annually (save 8%)</div>
+      <div class="limits"><div><span>Bank, card &amp; loan accounts</span><b>up to ${o.acc}</b></div><div><span>Transactions / month</span><b>up to ${o.tx}</b></div><div><span>Review meetings</span><b>${o.meet}</b></div><div><span>Automation workflows</span><b>${o.auto}</b></div></div>
       <ul class="ticks">${o.items.map(([t, y]) => `<li${y ? '' : ' class="no"'}>${y ? '' : '<span class="sr">Not included: </span>'}${t}</li>`).join('')}</ul>
       ${bookBtn('Book your free Health Check')}
     </div>`;
@@ -271,8 +299,8 @@ const svcCrumb = [['/services/', 'Services & pricing']];
 page({
   file: 'services/index.html', url: '/services/', cur: '/services/',
   title: 'Bookkeeping &amp; CFO services and pricing for SMEs | Finance Insights',
-  desc: 'QuickBooks bookkeeping and Business Partner CFO plans for SMEs: Essentials $450, Growth $1,200, CFO Partner $2,500 per month. 10% off annually. Fixed-price clean-up, setup, automation and forecasting projects.',
-  ld: [{ ...org, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Monthly plans', itemListElement: [['Essentials', 450], ['Growth', 1200], ['CFO Partner', 2500]].map(([n, p]) => ({ '@type': 'Offer', name: n, price: p, priceCurrency: 'USD', priceSpecification: { '@type': 'UnitPriceSpecification', price: p, priceCurrency: 'USD', unitText: 'MONTH' } })) } }, crumbLD(svcCrumb)],
+  desc: 'QuickBooks bookkeeping and Business Partner CFO plans for SMEs: Core Books $900, Control $1,600, Finance Partner $3,200 per month. $500 setup fee. 8% off annually. Fixed-price clean-up, setup, automation and forecasting projects.',
+  ld: [{ ...org, hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Monthly plans', itemListElement: [['Core Books', 900], ['Control', 1600], ['Finance Partner', 3200]].map(([n, p]) => ({ '@type': 'Offer', name: n, price: p, priceCurrency: 'USD', priceSpecification: { '@type': 'UnitPriceSpecification', price: p, priceCurrency: 'USD', unitText: 'MONTH' } })) } }, crumbLD(svcCrumb)],
   body: `
 <section class="hero page"><div class="wrap">
   ${crumbs(svcCrumb)}
@@ -290,13 +318,13 @@ page({
 <section class="sec" id="plans"><div class="wrap">
   <span class="eyebrow">Monthly plans</span>
   <h2>Three plans, one accountable partner</h2>
-  <p class="intro">Every plan includes accurate bookkeeping in QuickBooks Online and a senior review of every monthly close. <strong>Pay annually and save 10%.</strong></p>
+  <p class="intro">Every plan includes accurate bookkeeping in QuickBooks Online and a senior review of every monthly close. <strong>Pay annually and save 8%.</strong></p>
   <div class="plans">
-    ${plan({ name: 'Essentials', for: 'Owner-run businesses that need accurate, on-time books', price: '$450', annual: '$405', tx: '150', acc: '3', meet: 'Quarterly, 30 min', auto: 'Bank rules', items: feats(1) })}
-    ${plan({ name: 'Growth', pop: 1, for: 'Growing SMEs that want insight and control of cash', price: '$1,200', annual: '$1,080', tx: '400', acc: '6', meet: 'Monthly, 30 min', auto: '1 per quarter', items: feats(2) })}
-    ${plan({ name: 'CFO Partner', for: 'Established SMEs planning growth, financing or expansion', price: '$2,500', annual: '$2,250', tx: '1,000', acc: '12', meet: 'Monthly, 60 min', auto: '1 per month', items: feats(3) })}
+    ${plan({ name: 'Core Books', for: 'Owner-run businesses that need accurate, on-time books — and nothing they won\'t use', price: '$900', annual: '$828', tx: '150', acc: '4', meet: 'Quarterly, 30 min', auto: 'Bank rules', items: feats(1) })}
+    ${plan({ name: 'Control', pop: 1, for: 'Growing SMEs that want insight and control of cash', price: '$1,600', annual: '$1,472', tx: '400', acc: '6', meet: 'Monthly, 30 min', auto: '1 per quarter', items: feats(2) })}
+    ${plan({ name: 'Finance Partner', for: 'Established SMEs planning growth, financing or expansion', price: '$3,200', annual: '$2,944', tx: '1,000', acc: '12', meet: 'Monthly, 60 min', auto: '1 per month', items: feats(3) })}
   </div>
-  <p class="callout">Your plan is set on your volume at the free Health Check. If your business grows past a plan’s limits, we move you to the next plan or agree a fair add-on before any extra work starts.</p>
+  <p class="callout">Your plan is set on your accounts, entities and volume at the free Health Check. If your business grows past a plan’s limits, we move you to the next plan or agree a fair add-on before any extra work starts.</p>
 </div></section>
 
 <section class="sec alt" id="projects"><div class="wrap">
@@ -313,7 +341,7 @@ page({
     </tbody></table></div>
   <p class="small">Paid by milestone: 50% at kickoff, 30% at midpoint, 20% at handover. The final price is fixed in writing before we start.</p>
   <div class="grid g2">
-    <div class="card"><h3>Simple terms</h3>${tick(['Monthly plans: 3-month minimum, then month to month', 'Pay annually and save 10%', 'Upgrade or downgrade any month', 'Small requests outside your plan are quoted in advance, from $75/hour'])}</div>
+    <div class="card"><h3>Simple terms</h3>${tick(['Monthly plans: 3-month minimum, then month to month', 'Pay annually and save 8%, on a 12-month term', 'One-time setup fee of $500, credited against month 4 if you stay three months', 'Upgrade or downgrade any month', 'Small requests outside your plan are quoted in advance, from $75/hour'])}</div>
     <div class="card"><h3>Regional pricing</h3><p>Prices shown are standard rates for North America and Europe (in USD or EUR). For businesses in the Gulf, Egypt and the wider Middle East, a regional price list is available. Ask for it when you book your Health Check.</p></div>
   </div>
   <div class="notice"><h3>What’s not included</h3><p>I don’t provide tax advice or tax filings, including income or corporate tax, VAT, sales tax or Zakat, and I don’t provide audit or assurance services. Instead, I keep your books accurate and tax-ready, and give your tax advisor or auditor the reports and schedules they need, on time.</p></div>
@@ -409,7 +437,7 @@ ${nextStep('/services/', 'Services &amp; pricing', 'Choose the level of support 
 /* ================= CONTACT ================= */
 const ctCrumb = [['/contact/', 'About & contact']];
 page({
-  file: 'contact/index.html', url: '/contact/', cur: '/contact/',
+  file: 'contact/index.html', url: '/contact/', cur: '/contact/', head: CONTACT_STYLE, band: CONTACT_FORM, tail: CONTACT_TAIL,
   title: 'Contact &amp; about Mohamed Yacoub | Finance Insights',
   desc: 'Book a free Financial Health Check or email Mohamed Yacoub, Business Partner CFO for SMEs using QuickBooks Online. Background, credentials and LinkedIn.',
   ld: [{ '@context': 'https://schema.org', '@type': 'Person', name: 'Mohamed Yacoub', url: SITE + '/contact/', email: EMAIL, sameAs: [LI], jobTitle: 'Business Partner CFO', alumniOf: 'Helwan University' }, crumbLD(ctCrumb)],
